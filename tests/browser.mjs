@@ -1,3 +1,4 @@
+import { catalog } from "../src/library.ts";
 import { chromium, expect } from "@playwright/test";
 import { lessons } from "../src/course.ts";
 import { pathToFileURL } from "node:url";
@@ -17,8 +18,9 @@ try {
     if (response.status() >= 400)
       errors.push(response.status() + " " + response.url().slice(0, 100));
   });
-  const url = process.env.M8_URL || pathToFileURL("dist/M8-Studio.html").href;
-  if (!process.env.M8_URL) await page.context().setOffline(true);
+  const url =
+    process.env.TRAINER_URL || pathToFileURL("dist/Pocket-Tracks.html").href;
+  if (!process.env.TRAINER_URL) await page.context().setOffline(true);
   await page.addInitScript(() => {
     const connect = AudioNode.prototype.connect;
     AudioNode.prototype.connect = function (dest, ...args) {
@@ -160,6 +162,107 @@ try {
       title,
     ).toBe(390);
   }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const c of catalog.slice(1)) {
+    await click("Choose instrument");
+    await click(c.name);
+    await expect(h1).toHaveText(c.lessons[0].title);
+    await expect(page.locator(".course-progress")).toContainText("0 of");
+    await expect(button("Next step")).toBeInViewport();
+    await click("Preview song");
+    await page.waitForFunction(() => window.sounding?.());
+    await click("Stop preview");
+    await click("Controls");
+    await page.locator(".control-map button").first().click();
+    await expect(page.locator(".control-map p b")).toBeVisible();
+    await click("Layer mixer");
+    await click("Play layers");
+    await page.waitForFunction(() => window.sounding?.());
+    await click(c.layers[0][0]);
+    await expect(button(c.layers[0][0])).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await click("Stop");
+    await click("Enlarge diagram");
+    await expect(page.locator("dialog .desk")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await click("Next step");
+    await page.reload();
+    await expect(page.locator("article h2")).toHaveText(
+      c.lessons[0].steps[1].title,
+    );
+    await click("Back");
+    let total = 0;
+    for (const l of c.lessons) {
+      for (const s of l.steps) {
+        await expect(page.locator("article h2")).toHaveText(s.title);
+        await expect(page.locator(".desk-display")).toBeVisible();
+        await expect(page.locator(".citations a")).toHaveAttribute(
+          "href",
+          l.link,
+        );
+        if (s.focus === "keys" && total < 20) {
+          await page.locator(".pocket-piano button").first().click();
+          await page.waitForFunction(() => window.sounding?.());
+        }
+        if (c.id === "ko" && s.focus === "beat") {
+          await click("Kick step 7");
+          await expect(page.locator(".desk-display")).toContainText("1.2.3");
+        }
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth > innerWidth,
+          ),
+          s.title,
+        ).toBe(false);
+        await page.keyboard.press("ArrowRight");
+        total++;
+      }
+      if (l.title === c.chapters[3].lessons.at(-1).title)
+        await click("Try a remix");
+    }
+    await click("Stay here");
+    await expect(page.locator(".course-progress")).toContainText("100%");
+    await click("Playground");
+    await click("Play loop");
+    await page.waitForFunction(() => window.sounding?.());
+    await click("Mute Bass");
+    await click("Kick step 2");
+    await page.getByLabel("Chord 1", { exact: true }).selectOption("6");
+    await click("Stop");
+    await page.reload();
+    await click("Playground");
+    await expect(button("Kick step 2")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByLabel("Chord 1", { exact: true })).toHaveValue("6");
+    await click("Reset");
+    await click("Reference");
+    await page.locator(".filter input").fill(c.lessons[1].steps[0].title);
+    await page.locator(".control-guide button").first().click();
+    await expect(h1).toHaveText(c.lessons[1].title);
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const title of ["Learn", "Notebook", "Reference", "Playground"]) {
+      await click(title);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        c.name + title,
+      ).toBe(390);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    console.log(
+      c.name +
+        " passed " +
+        c.lessons.length +
+        " lessons, " +
+        total +
+        " steps, playback, controls, edits and resume.",
+    );
+  }
+  await click("Choose instrument");
+  await click("Dirtywave M8");
+  await expect(page.locator(".course-progress")).toContainText("100%");
+  await click("Notebook");
+  await expect(page.getByRole("textbox")).toHaveValue("Try 90 bpm");
   expect(errors).toEqual([]);
   console.log(
     "Playground, FX search, hex, keyboard search, track preview and 390px checks passed. No runtime or request errors.",

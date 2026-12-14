@@ -1,4 +1,11 @@
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  type ReactNode,
+} from "react";
 import { createRoot } from "react-dom/client";
 import {
   AudioLines,
@@ -43,18 +50,29 @@ import "@fontsource/ibm-plex-mono/latin-500.css";
 import "@fontsource/ibm-plex-mono/latin-600.css";
 import "@fontsource/orbitron/latin-900.css";
 import { usePlayer, type Player } from "./audio";
-import { chapters, lessons, pageLink } from "./course";
+import { pageLink } from "./course";
+import { catalog, type Course, prefix, score } from "./library";
+import {
+  CourseList,
+  SessionPanel,
+  Workshop,
+  Index,
+  Guides,
+  Sequence,
+} from "./Sessions";
 import { Harmony } from "./Harmony";
 import { Device, Keys } from "./Device";
 import { PartPlayer, Practice } from "./practice";
 import { Reference, reference, Sources } from "./reference";
 import { Chords } from "./Chords";
-import { pattern, songLength, startingChords } from "./song";
+
 import markUrl from "./mark.svg?inline";
 import "./styles.css";
+import "./sessions.css";
 
 type Page = "Learn" | "Playground" | "Reference" | "Notebook";
 type Popup =
+  | "courses"
   | "search"
   | "settings"
   | "note"
@@ -86,8 +104,11 @@ const chapterColors = [
   "#fcdd8d",
 ];
 type Dict<T> = Record<number, T>;
+const Active = createContext(catalog[0]);
 function useStored<T>(key: string, defaultValue: T) {
-  const storageKey = "m8-studio:" + key;
+  const active = useContext(Active);
+  const storageKey =
+    prefix(["volume", "largeType"].includes(key) ? "m8" : active.id) + key;
   const [value, setValue] = useState<T>(() => {
     try {
       const saved = localStorage.getItem(storageKey);
@@ -120,9 +141,12 @@ const waves = Array.from({ length: 59 }, (_, i) =>
   ),
 );
 function Hero({ player }: { player: Player }) {
+  const c = useContext(Active),
+    dt = 15 / c.tempo,
+    songLength = c.arrangement.length * 64 * dt;
   const playing = player.mode === "song";
   return (
-    <section className={"banner " + (playing ? "listening" : "")}>
+    <section className={"banner " + c.id + " " + (playing ? "listening" : "")}>
       <div className="banner-info">
         <div className="tag">
           <span className="eq-icon">
@@ -132,12 +156,12 @@ function Hero({ player }: { player: Player }) {
           </span>
           Guided project
         </div>
-        <div className="song-name">Night Drive</div>
+        <div className="song-name">{c.song}</div>
         <div className="meta">
-          Synthwave <i /> 100 BPM <i /> A minor
+          {c.genre} <i /> {c.tempo} BPM <i /> {c.key}
         </div>
         <div className="preview">
-          <button onClick={() => player.play("song")}>
+          <button onClick={() => player.play("song", score(c))}>
             <span>
               {playing ? (
                 <Square size={12} fill="currentColor" />
@@ -153,8 +177,7 @@ function Hero({ player }: { player: Player }) {
                 key={i}
                 style={{ height }}
                 className={
-                  playing &&
-                  (player.step * 0.15) / songLength >= i / waves.length
+                  playing && (player.step * dt) / songLength >= i / waves.length
                     ? "played"
                     : ""
                 }
@@ -162,7 +185,7 @@ function Hero({ player }: { player: Player }) {
             ))}
           </div>
           <span>
-            {fmt(playing ? player.step * 0.15 : Math.round(songLength))}
+            {fmt(playing ? player.step * dt : Math.round(songLength))}
           </span>
         </div>
       </div>
@@ -225,6 +248,7 @@ function SearchPanel({
   open: (id: number, n?: number) => void;
   showRef: (tab: number) => void;
 }) {
+  const { lessons, chapters, id } = useContext(Active);
   const [q, setQ] = useState("");
   const found = (s: string) =>
     q
@@ -241,7 +265,8 @@ function SearchPanel({
       ),
     }))
     .filter(({ l, n }) => n >= 0 || found(l.title + " " + l.goal));
-  const entries = reference.filter((row) => found(row.join(" ")));
+  const entries =
+    id !== "m8" ? [] : reference.filter((row) => found(row.join(" ")));
   return (
     <div className="search-results">
       <label className="filter">
@@ -298,6 +323,9 @@ function SearchPanel({
   );
 }
 function App() {
+  const c = useContext(Active),
+    { lessons, chapters, grid: pattern, progression: startingChords } = c,
+    te = c.id !== "m8";
   const [current, select] = useStored("lesson", 0);
   const [progress, mark] = useStored<Dict<number>>("step", {});
   const [done, complete] = useStored<number[]>("complete", []);
@@ -366,7 +394,8 @@ function App() {
     if (!done.includes(current)) complete([...done, current]);
     if (
       current === lessons.length - 1 ||
-      lesson.title === "Render Night Drive"
+      lesson.title === "Render Night Drive" ||
+      (te && lesson.group === 3 && lessons[current + 1]?.group === 4)
     ) {
       player.stop();
       show("complete");
@@ -553,10 +582,10 @@ function App() {
           <button
             className="brand"
             onClick={() => navigate("Learn")}
-            aria-label="M8 Studio home"
+            aria-label="Pocket Tracks home"
           >
-            <img src={markUrl} alt="M8" />
-            Studio
+            <img src={markUrl} alt="" />
+            <span>Pocket Tracks</span>
           </button>
           {isLearn && (
             <button
@@ -589,6 +618,19 @@ function App() {
           })}
         </nav>
         <div className="utilities">
+          <button
+            className="switcher"
+            aria-label="Choose instrument"
+            title="Switch instrument"
+            aria-haspopup="dialog"
+            onClick={() => {
+              showDrawer(false);
+              show("courses");
+            }}
+          >
+            <span>{c.id === "m8" ? "M8" : c.name}</span>
+            <ChevronDown size={15} />
+          </button>
           <button
             className="quick-search"
             aria-label="Search"
@@ -677,7 +719,11 @@ function App() {
                   <p>
                     <Copy>{step.body}</Copy>
                   </p>
-                  {step.keys && <Keys value={step.keys} />}
+                  {te ? (
+                    <Sequence value={step.keys} />
+                  ) : (
+                    step.keys && <Keys value={step.keys} />
+                  )}
                   <div className="callout">
                     <Lightbulb size={19} />
                     <div>
@@ -712,6 +758,17 @@ function App() {
                 )}
                 <div className="citations">
                   <BookOpen size={14} /> Manual{" "}
+                  {lesson.link && (
+                    <a href={lesson.link} target="_blank" rel="noreferrer">
+                      {c.id === "field"
+                        ? "p. " + lesson.link.split("=")[1]
+                        : lesson.link
+                            .split("/")
+                            .pop()
+                            ?.replaceAll("-", " ")}{" "}
+                      ↗
+                    </a>
+                  )}
                   {lesson.pages.map((p) => (
                     <a
                       key={p}
@@ -729,7 +786,15 @@ function App() {
                   )}
                 </div>
               </article>
-              {step.view === "Harmony" ? (
+              {te ? (
+                <SessionPanel
+                  key={current + "-" + n}
+                  c={c}
+                  step={step}
+                  player={player}
+                  zoom={() => show("zoom")}
+                />
+              ) : step.view === "Harmony" ? (
                 <Harmony
                   key={current + "-" + n}
                   player={player}
@@ -748,18 +813,26 @@ function App() {
             </div>
           </div>
         ) : page === "Playground" ? (
-          <Practice
-            player={player}
-            chords={chords}
-            setChords={setChords}
-            grid={grid}
-            setGrid={setGrid}
-          />
+          te ? (
+            <Workshop {...{ c, grid, setGrid, chords, setChords, player }} />
+          ) : (
+            <Practice
+              player={player}
+              chords={chords}
+              setChords={setChords}
+              grid={grid}
+              setGrid={setGrid}
+            />
+          )
         ) : page === "Reference" ? (
-          <Reference key={tab} initial={tab} open={open} />
+          te ? (
+            <Index c={c} open={open} />
+          ) : (
+            <Reference key={tab} initial={tab} open={open} />
+          )
         ) : (
           <div className="subpage notebook">
-            <div className="eyebrow">Night Drive</div>
+            <div className="eyebrow">{c.song}</div>
             <h1>Notebook</h1>
             <p>
               Bookmarks and lesson notes save automatically in this browser.
@@ -823,7 +896,8 @@ function App() {
         <Modal
           title={
             {
-              search: "Search M8 Studio",
+              courses: "Choose your instrument",
+              search: "Search " + c.name,
               settings: "Trainer settings",
               note: "Lesson notes",
               zoom: "",
@@ -834,17 +908,33 @@ function App() {
           }
           close={() => show(null)}
         >
-          {popup === "zoom" ? (
-            <Device
-              step={step}
-              track={lesson.track}
-              expanded
-              zoom={() => show(null)}
-            />
+          {popup === "courses" ? (
+            <CourseList active={c} close={() => show(null)} />
+          ) : popup === "zoom" ? (
+            te ? (
+              <SessionPanel
+                c={c}
+                step={step}
+                player={player}
+                zoom={() => show(null)}
+                expanded
+              />
+            ) : (
+              <Device
+                step={step}
+                track={lesson.track}
+                expanded
+                zoom={() => show(null)}
+              />
+            )
           ) : popup === "note" ? (
             noteEditor
           ) : popup === "sources" ? (
-            <Sources />
+            te ? (
+              <Guides c={c} />
+            ) : (
+              <Sources />
+            )
           ) : popup === "settings" ? (
             <div className="settings">
               <label>
@@ -869,9 +959,10 @@ function App() {
                 />
               </label>
               <p>
-                Follow along on your Model:02. The diagram illustrates each
-                step. Audio is synthesized in your browser and approximates the
-                arrangement. Nothing is sent to your M8.
+                Follow along on your {te ? c.name : "M8 Model:02"}. The diagram
+                illustrates each step. Audio is synthesized in your browser and
+                approximates the arrangement. Nothing is sent to your
+                instrument.
               </p>
               <button className="soft" onClick={() => show("sources")}>
                 Manual & firmware <ChevronRight size={15} />
@@ -895,7 +986,7 @@ function App() {
                 </div>
               ))}
               <button className="soft" onClick={() => showRef(0)}>
-                See M8 key combinations <ArrowRight size={15} />
+                See {c.name} controls <ArrowRight size={15} />
               </button>
             </div>
           ) : (
@@ -904,7 +995,7 @@ function App() {
               <h2>
                 {current === lessons.length - 1
                   ? "Keep creating"
-                  : "Night Drive is yours"}
+                  : c.song + " is yours"}
               </h2>
               <p>
                 {done.length} of {lessons.length} lessons complete.{" "}
@@ -922,7 +1013,9 @@ function App() {
               >
                 {current === lessons.length - 1
                   ? "Notebook"
-                  : "Explore sound design"}
+                  : te
+                    ? "Try a remix"
+                    : "Explore sound design"}
                 <ArrowRight size={16} />
               </button>
               <button className="soft" onClick={() => show(null)}>
@@ -935,4 +1028,33 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+function currentCourse() {
+  let id = location.hash.slice(1);
+  try {
+    if (!id) id = localStorage.getItem("pocket-tracks:last") || "";
+  } catch {}
+  return catalog.find((item) => item.id === id) || catalog[0];
+}
+function Library() {
+  const [course, choose] = useState(currentCourse);
+  useEffect(() => {
+    const update = () => {
+      choose(currentCourse());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  useEffect(() => {
+    document.title = course.song + " · " + course.name + " · Pocket Tracks";
+    try {
+      localStorage.setItem("pocket-tracks:last", course.id);
+    } catch {}
+  }, [course]);
+  return (
+    <Active.Provider value={course}>
+      <App key={course.id} />
+    </Active.Provider>
+  );
+}
+createRoot(document.getElementById("root")!).render(<Library />);

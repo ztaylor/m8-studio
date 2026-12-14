@@ -1,4 +1,12 @@
-import { bpm, eventAt, palette, parts, pattern, type Pattern } from "./song.ts";
+import {
+  bpm,
+  eventAt,
+  padVoicing,
+  palette,
+  parts,
+  pattern,
+  type Pattern,
+} from "./song.ts";
 import { useEffect, useRef, useState } from "react";
 
 const hz = (n: number) => 440 * 2 ** ((n - 69) / 12);
@@ -11,6 +19,7 @@ function synth(
   n: number,
   dt: number,
   intervals: number[],
+  style: Mix["style"],
 ) {
   function envelope(
     dest: AudioNode,
@@ -81,25 +90,45 @@ function synth(
     src.stop(t + 0.36);
     if (sn) tone(envelope(out, 0.28, 0.17), "triangle", f, 0.18, f * 0.61);
   } else if (tr === 3) {
-    const a = envelope(out, 0.23, dt * 1.92, 0.004, dt * 0.7);
-    tone(filter(a, "lowpass", 1200, 210), "sawtooth", f, dt * 2);
-    tone(a, "sine", f, dt * 2);
+    const length = style === "field" ? 7 : style === "xy" ? 1.35 : 1.92;
+    const a = envelope(out, 0.23, dt * length, 0.004, dt * length * 0.36);
+    tone(
+      filter(a, "lowpass", style === "field" ? 390 : 1200, 210),
+      "sawtooth",
+      f,
+      dt * length,
+    );
+    tone(a, "sine", f, dt * length);
   } else if (tr === 4) {
     for (const interval of intervals) {
       for (const pan of [-0.8, 0.8]) {
         const p = ctx.createStereoPanner();
         p.pan.value = pan;
         p.connect(out);
-        const v = envelope(p, 0.056, dt * 16.9, 0.12, dt * 12);
+        const v =
+          style === "ko"
+            ? envelope(p, 0.067, dt * 3.3)
+            : envelope(
+                p,
+                0.056,
+                dt * 16.9,
+                style === "field" ? 0.39 : 0.12,
+                dt * 12,
+              );
         tone(
           filter(v, "lowpass", 950, 1550),
           "sawtooth",
-          hz(n + interval) * (1 + pan * 0.004),
-          dt * 17,
+          hz(n + interval) * (1 + pan * (style === "field" ? 0.008 : 0.004)),
+          dt * (style === "ko" ? 3.4 : 17),
         );
       }
     }
   } else {
+    if (style === "ko") {
+      tone(envelope(out, 0.21, dt * 2.4, 0.009), "triangle", f, dt * 2.5);
+      tone(envelope(out, 0.08, dt * 1.6), "sine", f * 3, dt * 2);
+      return;
+    }
     const a = filter(
       envelope(out, 0.117, dt * 2.9, 0.014, 0.05),
       "lowpass",
@@ -117,6 +146,8 @@ export type Mix = {
   muted: number[];
   tempo: number;
   swing: number;
+  style?: import("./session").Instrument;
+  arrangement?: number[][];
   allChords?: boolean;
   chords?: number[];
 };
@@ -188,7 +219,14 @@ export function usePlayer(volume: number) {
         wet = c.createGain(),
         lead = c.createGain();
       delay.delayTime.value = 45 / settings.tempo;
-      wet.gain.value = which === "ear" ? 0 : 0.29;
+      wet.gain.value =
+        which === "ear"
+          ? 0
+          : settings.style === "field"
+            ? 0.54
+            : settings.style === "ko"
+              ? 0.12
+              : 0.29;
       lead.connect(delay);
       lead.connect(bus);
       delay.connect(wet);
@@ -199,7 +237,7 @@ export function usePlayer(volume: number) {
       let tick = offset,
         when = c.currentTime + 0.04;
       const end = full
-        ? parts.length * 64
+        ? (settings.arrangement ?? parts).length * 64
         : which === "chords"
           ? 64
           : which === "ear"
@@ -215,14 +253,20 @@ export function usePlayer(volume: number) {
           const { grid, tempo, muted, swing } = mix.current;
           const dt = 15 / tempo;
           const bar = Math.floor(tick / 16) % 4;
-          const chord = settings.chords ? palette[settings.chords[bar]] : null;
+          const chords = mix.current.chords;
+          const chord = chords ? palette[chords[bar]] : null;
+          const section = full
+            ? settings.arrangement?.[Math.floor(tick / 64)]
+            : undefined;
           grid.forEach((_, i) => {
             const val =
-              chord && (i === 3 || i === 4)
-                ? grid[i][tick % 16]
-                  ? grid[i][tick % 16] + chord.offset
-                  : 0
-                : eventAt(grid, i, tick, full);
+              section && !section.includes(i)
+                ? 0
+                : chord && (i === 3 || i === 4)
+                  ? grid[i][tick % 16]
+                    ? grid[i][tick % 16] + chord.offset
+                    : 0
+                  : eventAt(grid, i, tick, full && !section);
             if (val || muted.includes(i))
               voices[i]?.gain.setTargetAtTime(0, when, 0.004);
             if (val && !muted.includes(i)) {
@@ -237,7 +281,10 @@ export function usePlayer(volume: number) {
                 i,
                 val,
                 dt,
-                chord?.intervals ?? [0, bar === 0 ? 3 : 4, 7],
+                chord
+                  ? padVoicing(chord, settings.style).intervals
+                  : [0, bar === 0 ? 3 : 4, 7],
+                settings.style,
               );
             }
           });

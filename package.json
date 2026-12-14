@@ -1,6 +1,6 @@
 {
-  "name": "m8-studio",
-  "version": "1.0.0",
+  "name": "pocket-tracks",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -33,11 +33,11 @@
   "engines": {
     "node": ">=24"
   },
-  "description": "An interactive songwriting course and practice playground for the Dirtywave M8.",
+  "description": "An interactive songwriting course and practice playground for the Dirtywave M8, OP-1 field, OP-XY and K.O. II.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ztaylor/m8-studio.git"
+    "url": "git+https://github.com/ztaylor/pocket-tracks.git"
   },
   "license": "MIT",
-  "homepage": "https://ztaylor.github.io/m8-studio/"
+  "homepage": "https://ztaylor.github.io/pocket-tracks/"
 }

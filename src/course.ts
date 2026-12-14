@@ -43,6 +43,7 @@ export type Step = {
   focus: string;
 };
 export type Lesson = {
+  link?: string;
   title: string;
   minutes: number;
   goal: string;
@@ -100,8 +101,8 @@ export const chapters: Chapter[] = [
             "Set the pace",
             "Project",
             "EDIT + ← / →",
-            "Highlight **TEMPO**. Hold EDIT and use ← or → to reach **100 BPM**. Use ↑ or ↓ for bigger jumps. Use groove 00 at 06 / 06, and TRANSPOSE 00.",
-            "Tap EDIT in rhythm on TEMPO to find a natural speed. Our key is A minor. Keep the chromatic scale so you can enter every note.",
+            "Highlight **TEMPO**. Hold EDIT and use ← or → to reach **100 BPM**. Use ↑ or ↓ for bigger jumps. On a fresh project, that’s the only setting to change.",
+            "Groove 00 gives each row six ticks (06, 06), so the rhythm stays even. TRANSPOSE 00 leaves the pitches you enter unchanged. We’ll play A minor using the chromatic scale.",
             "TEMPO",
           ),
           s(

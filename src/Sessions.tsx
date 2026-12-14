@@ -1,0 +1,716 @@
+import { padVoicing } from "./song";
+import { Controls } from "./Controls";
+import { useState, useEffect } from "react";
+import {
+  Check,
+  ChevronRight,
+  Maximize2,
+  X,
+  Play,
+  Square,
+  Search,
+  ArrowRight,
+  RotateCcw,
+} from "lucide-react";
+import { type Course, catalog, score, prefix } from "./library";
+import type { Player } from "./audio";
+import {
+  palette,
+  colors,
+  refNotes,
+  names,
+  scale,
+  letter,
+  type Pattern,
+} from "./song";
+import type { Step } from "./course";
+
+function completed(c: Course) {
+  try {
+    return (
+      JSON.parse(localStorage.getItem(prefix(c.id) + "complete") || "[]")
+        .length || 0
+    );
+  } catch {
+    return 0;
+  }
+}
+export function CourseList({
+  active,
+  close,
+}: {
+  active: Course;
+  close: () => void;
+}) {
+  return (
+    <div className="library">
+      {catalog.map((c) => (
+        <button
+          key={c.id}
+          aria-label={c.name}
+          aria-current={c === active}
+          className={"cover " + c.id}
+          onClick={() => {
+            close();
+            if (!location.hash) history.replaceState(null, "", "#" + active.id);
+            location.hash = c.id;
+          }}
+        >
+          <span>
+            <small>
+              {c.genre} · {c.song}
+            </small>
+            <strong>{c.name}</strong>
+            {c.technique}
+            <em>
+              {completed(c)} / {c.lessons.length} lessons
+            </em>
+          </span>
+          {c === active ? <Check /> : <ChevronRight />}
+        </button>
+      ))}
+    </div>
+  );
+}
+export function Sequence({ value }: { value: string }) {
+  return (
+    <div className="sequence">
+      {value.split(" → ").map((key, i) => (
+        <span key={i}>
+          {i > 0 && <ArrowRight size={13} />}
+          <kbd>{key}</kbd>
+        </span>
+      ))}
+    </div>
+  );
+}
+export function Guides({ c }: { c: Course }) {
+  return (
+    <div className="sources">
+      <p>
+        Follow {c.name} on the hardware. The diagrams show musical timing and
+        control assignments. Browser previews use synthesized examples. The
+        sound of presets, samples and performance effects will vary.
+      </p>
+      <p>
+        <a href={c.guide} target="_blank" rel="noreferrer">
+          Teenage Engineering · {c.name} guide ↗
+        </a>
+      </p>
+      <a
+        href={"https://teenage.engineering/downloads/" + c.firmware}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Firmware notes · OS {c.os} ↗
+      </a>
+      <p>
+        In the steps, + means hold together, → means do in order. Steps count
+        from 1. Each group of four steps makes a beat at the default 1/16 rate.
+      </p>
+    </div>
+  );
+}
+export function Index({
+  c,
+  open,
+}: {
+  c: Course;
+  open: (n: number, i?: number) => void;
+}) {
+  const [q, set] = useState("");
+  const hits = c.lessons
+    .flatMap((l, n) => l.steps.map((s, i) => ({ s, l, n, i })))
+    .filter(({ l, s }) =>
+      q
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .every((w) =>
+          [l.title, s.keys, s.body, s.tip, s.title]
+            .join(" ")
+            .toLowerCase()
+            .includes(w),
+        ),
+    );
+  return (
+    <div className="subpage">
+      <div className="eyebrow">{c.name}</div>
+      <h1>Control guide</h1>
+      <details className="guide-details">
+        <summary>Manual, firmware & notation</summary>
+        <Guides c={c} />
+      </details>
+      <label className="filter">
+        <Search size={17} />
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => set(e.target.value)}
+          placeholder="Find a control or technique…"
+        />
+      </label>
+      <div className="control-guide">
+        {hits.map(({ l, s, n, i }) => (
+          <button key={n + "-" + i} onClick={() => open(n, i)}>
+            <span>
+              {s.title}
+              <small>{l.title}</small>
+            </span>
+            <code>{s.keys}</code>
+            <ChevronRight size={16} />
+          </button>
+        ))}
+        {!hits.length && <p>Try another control, or search for “bass”.</p>}
+      </div>
+    </div>
+  );
+}
+const caption: Record<string, string> = {
+  tracks: "Layer mixer",
+  form: "Song order",
+  keys: "Play the notes",
+  chords: "Chord shapes",
+  loop: "Tape loop",
+  beat: "Drum pattern",
+  lead: "Hook rhythm",
+  bass: "Bass pattern",
+  pads: "Pad assignments",
+  kit: "Pad assignments",
+  stabs: "Chord rhythm",
+};
+const counter = (i: number) =>
+  "1." + (Math.floor(i / 4) + 1) + "." + ((i % 4) + 1);
+const laneColor = (c: Course, i: number) =>
+  c.id === "field"
+    ? ["#72bbff", "#e6bb79", "#bdcadf", "#ff8952"][i]
+    : colors[[0, 3, 4, 5][i]];
+const blank = () => Array(16).fill(0);
+function audition(player: Player, tr: number, n: number) {
+  const grid = refNotes.map(blank);
+  grid[tr][0] = n;
+  player.play("ear", { grid, muted: [], swing: 0, tempo: 115 });
+}
+function PianoKeys({
+  player,
+  tones,
+  choose,
+  selected,
+}: {
+  player: Player;
+  tones: string[];
+  choose?: (n: number) => void;
+  selected?: number;
+}) {
+  const [note, press] = useState<number>();
+  return (
+    <div className="pocket-piano">
+      {scale.map((n, i) => (
+        <button
+          key={n}
+          className={tones.includes(letter(n)) ? "tone" : ""}
+          aria-pressed={(selected ?? note) === n}
+          onClick={() => {
+            press(n);
+            choose?.(n);
+            audition(player, 5, n);
+          }}
+        >
+          {letter(n)}
+          {[0, 2, 3, 5, 6].includes(i) && <i />}
+        </button>
+      ))}
+    </div>
+  );
+}
+function Transport({
+  active,
+  label,
+  click,
+}: {
+  active: boolean;
+  label: string;
+  click: () => void;
+}) {
+  return (
+    <button className="primary" onClick={click}>
+      {active ? (
+        <Square size={13} fill="currentColor" />
+      ) : (
+        <Play size={13} fill="currentColor" />
+      )}
+      {active ? "Stop" : label}
+    </button>
+  );
+}
+export function SessionPanel({
+  c,
+  step,
+  player,
+  zoom,
+  expanded,
+}: {
+  c: Course;
+  step: Step;
+  player: Player;
+  zoom: () => void;
+  expanded?: boolean;
+}) {
+  const f = step.focus;
+  const [solo, setSolo] = useState(-1),
+    [bar, setBar] = useState(0),
+    [pos, locate] = useState(0);
+  const notes = f === "keys" || f === "chords";
+  const lanes = f === "tracks" || f === "loop" || f === "form";
+  const form = f === "form";
+  const kit = f === "kit";
+  const channels =
+    f === "pads"
+      ? [5]
+      : kit || f === "beat"
+        ? [0, 1, 2]
+        : f === "lead"
+          ? [5]
+          : f === "bass"
+            ? [3]
+            : f === "stabs"
+              ? [4]
+              : [];
+
+  const [controls, showControls] = useState(false);
+  const mix = score(c);
+  const live = player.mode === "lesson",
+    running = live || player.mode === "song" || player.mode === "chords";
+  const column = running ? Math.floor(player.step / 16) % 4 : bar;
+  const chord = palette[c.progression[column]];
+  const scene = player.mode === "song" ? Math.floor(player.step / 64) : bar;
+  const group = solo < 0 ? [] : c.layers[solo][1];
+  const muted = refNotes.flatMap((_, i) =>
+    solo >= 0
+      ? !group.includes(i)
+        ? [i]
+        : []
+      : notes && i !== 3 && i !== 4
+        ? [i]
+        : channels.length && !channels.includes(i)
+          ? [i]
+          : [],
+  );
+  function loop() {
+    player.play("lesson", { ...mix, muted });
+  }
+  function hear(index: number) {
+    setBar(index);
+    player.play("ear", { ...mix, muted: [0, 1, 2, 5] }, index * 16);
+  }
+  function isolate(index: number) {
+    const next = solo === index ? -1 : index;
+    setSolo(next);
+    if (live)
+      player.mix.current.muted = refNotes.flatMap((_, i) =>
+        next < 0 || c.layers[next][1].includes(i) ? [] : [i],
+      );
+  }
+  const row = f === "lead" ? 3 : f === "bass" ? 1 : f === "stabs" ? 2 : 0;
+  return (
+    <section className={"desk " + (expanded ? "big" : "")}>
+      <div className="desk-top">
+        <div className="desk-tabs">
+          <button aria-pressed={!controls} onClick={() => showControls(false)}>
+            {caption[f]}
+          </button>
+          <button aria-pressed={controls} onClick={() => showControls(true)}>
+            Controls
+          </button>
+        </div>
+        <button
+          className="icon-btn"
+          aria-label={expanded ? "Close" : "Enlarge diagram"}
+          onClick={zoom}
+        >
+          {expanded ? <X size={17} /> : <Maximize2 size={17} />}
+        </button>
+      </div>
+      <div className="desk-display">
+        <div className="readout">
+          <b>{c.name}</b>
+          <span>{c.tempo} BPM</span>
+        </div>
+        {controls ? (
+          <Controls id={c.id} keys={step.keys} />
+        ) : lanes ? (
+          <>
+            <div className="lane-grid">
+              <div>
+                {(form
+                  ? c.id === "field"
+                    ? [1, 2, 3, 4, 5, 6]
+                    : [1, 2, 3, 4, 5, 4]
+                  : c.progression.map((v) => palette[v].name)
+                ).map((v, i) => (
+                  <span key={i}>{v}</span>
+                ))}
+              </div>
+              {c.layers.map(([name, tracks], i) => (
+                <button
+                  key={name}
+                  aria-pressed={solo === i}
+                  disabled={form}
+                  onClick={() => isolate(i)}
+                  style={{
+                    color: laneColor(c, i),
+                    opacity: solo === -1 || solo === i ? 1 : 0.3,
+                  }}
+                >
+                  <b>{name}</b>
+                  {(form ? c.arrangement : c.progression.map(() => tracks)).map(
+                    (parts, j) => (
+                      <i
+                        className={
+                          (parts.includes(tracks[0]) ? "recorded " : "") +
+                          (running &&
+                          (form ? Math.floor(player.step / 64) : column) === j
+                            ? "head"
+                            : "")
+                        }
+                        key={j}
+                      />
+                    ),
+                  )}
+                </button>
+              ))}
+            </div>
+            <p>
+              {form
+                ? (c.id === "ko"
+                    ? "Scene × 4 positions"
+                    : c.id === "field"
+                      ? "Lap"
+                      : "Scene") + " · 4 bars per column"
+                : "TAP A LAYER TO SOLO"}
+            </p>
+          </>
+        ) : notes ? (
+          <>
+            <div className="shape-grid">
+              {c.progression.map((v, i) => (
+                <button
+                  key={i}
+                  aria-pressed={column === i}
+                  onClick={() => hear(i)}
+                >
+                  <small>
+                    {c.id === "xy" ? "Step " + (1 + i * 4) : "Bar " + (i + 1)}
+                  </small>
+                  <strong>{palette[v].name}</strong>
+                  {padVoicing(palette[v], c.id).tones.join(" ")}
+                </button>
+              ))}
+            </div>
+            <PianoKeys key={column} player={player} tones={chord.tones} />
+            <p>Tap a chord or try a white key</p>
+          </>
+        ) : kit || f === "pads" ? (
+          <div className="pads-wrap">
+            <div className="mini-pads">
+              {["7", "8", "9", "4", "5", "6", "1", "2", "3", ".", "0", "↵"].map(
+                (v) => {
+                  const hit = kit
+                    ? ["1", "2", "3"].indexOf(v)
+                    : v === "9"
+                      ? 5
+                      : -1;
+                  return (
+                    <button
+                      key={v}
+                      disabled={hit < 0}
+                      style={{ background: colors[hit] }}
+                      onClick={() => audition(player, hit, refNotes[hit])}
+                    >
+                      {v}
+                    </button>
+                  );
+                },
+              )}
+            </div>
+            <div>
+              {kit ? (
+                <>
+                  A · KIT
+                  <br />1 Kick
+                  <br />2 Snare
+                  <br />3 Hat
+                </>
+              ) : (
+                <>
+                  C · SOURCE
+                  <br />9 Voice
+                  <br />
+                  <br />D · SLICES
+                  <br />4 pieces
+                </>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="rhythm">
+              {channels.map((i) => (
+                <div key={i}>
+                  <b style={{ color: colors[i] }}>
+                    {i === 5 && c.id === "ko" ? "Cuts" : names[i]}
+                  </b>
+                  {c.grid[i].map((v, j) => (
+                    <button
+                      key={j}
+                      aria-label={names[i] + " step " + (j + 1)}
+                      className={
+                        ((running ? player.step % 16 : pos) === j
+                          ? "cursor "
+                          : "") + (j % 4 === 0 ? "down" : "")
+                      }
+                      style={{ background: v ? colors[i] : undefined }}
+                      onClick={() => {
+                        locate(j);
+                        if (v) audition(player, i, v);
+                      }}
+                    >
+                      {v && i === 5 ? letter(v) : ""}
+                    </button>
+                  ))}
+                </div>
+              ))}
+              <div>
+                <b />
+                {blank().map((_, i) => (
+                  <span key={i}>{i % 4 === 0 ? i + 1 : ""}</span>
+                ))}
+              </div>
+            </div>
+            <p>
+              {c.layers[row][0]} ·{" "}
+              {c.id === "ko"
+                ? counter(running ? player.step % 16 : pos)
+                : "STEP " + ((running ? player.step % 16 : pos) + 1)}
+            </p>
+            {channels.length === 1 && (
+              <div className="note-strip">
+                {f === "bass"
+                  ? c.progression
+                      .map((v) => palette[v].tones[0])
+                      .join("   ·   ")
+                  : f === "lead"
+                    ? c.grid[5].filter(Boolean).map(letter).join("   ·   ")
+                    : "A  C  E"}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      <div className="desk-bottom">
+        <Transport
+          active={form ? player.mode === "song" : live}
+          click={form ? () => player.play("song", mix) : loop}
+          label={
+            form
+              ? "Hear arrangement"
+              : notes
+                ? "Hear changes"
+                : lanes
+                  ? "Play layers"
+                  : f === "pads"
+                    ? "Hear cuts"
+                    : kit
+                      ? "Hear beat"
+                      : "Hear part"
+          }
+        />
+        <span>
+          {form
+            ? "Bars " + (scene * 4 + 1) + "–" + (scene * 4 + 4)
+            : solo >= 0
+              ? c.layers[solo][0]
+              : notes
+                ? padVoicing(chord, c.id).tones.join(" · ")
+                : "4-bar loop"}
+        </span>
+      </div>
+    </section>
+  );
+}
+type Tools = {
+  c: Course;
+  grid: Pattern;
+  setGrid: (g: Pattern) => void;
+  chords: number[];
+  setChords: (v: number[]) => void;
+  player: Player;
+};
+export function Workshop({
+  c,
+  grid,
+  setGrid,
+  chords,
+  setChords,
+  player,
+}: Tools) {
+  const [tempo, speed] = useState(c.tempo),
+    [swing, feel] = useState(c.swing),
+    [off, mute] = useState<number[]>([]),
+    [pitch, pick] = useState(69);
+  const settings = { ...score(c), chords, tempo, swing, grid, muted: off };
+  const playing = player.mode === "lab",
+    bar = playing ? Math.floor(player.step / 16) % 4 : 0;
+  useEffect(() => {
+    if (playing) player.mix.current = settings;
+  }, [playing, grid, chords, tempo, swing, off]);
+  function edit(i: number, j: number) {
+    const n = i === 5 ? pitch : refNotes[i];
+    setGrid(
+      grid.map((r, a) =>
+        i === a ? r.map((v, b) => (j === b ? (v === n ? 0 : n) : v)) : r,
+      ),
+    );
+  }
+  return (
+    <div className="subpage">
+      <div className="eyebrow">
+        {c.song} · {c.name}
+      </div>
+      <h1>Playground</h1>
+      <p>
+        Repeat one bar of rhythm over four bars of harmony. Tap a part to mute
+        it. Pick a lead note below, then place it on the bottom row. Your
+        pattern and chords save here.
+      </p>
+      <div className="panel workshop">
+        <div className="tool-strip">
+          <Transport
+            label="Play loop"
+            active={playing}
+            click={() => player.play("lab", settings)}
+          />
+          <label>
+            {tempo} BPM
+            <input
+              type="range"
+              min="60"
+              max="170"
+              value={tempo}
+              onChange={(e) => speed(+e.target.value)}
+            />
+          </label>
+          <label>
+            Swing {Math.round(swing * 100)}%
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step=".05"
+              value={swing}
+              onChange={(e) => feel(+e.target.value)}
+            />
+          </label>
+          <button
+            className="soft"
+            onClick={() => {
+              setGrid(c.grid);
+              setChords(c.progression);
+              mute([]);
+              speed(c.tempo);
+              feel(c.swing);
+              pick(69);
+            }}
+          >
+            <RotateCcw size={14} />
+            Reset
+          </button>
+        </div>
+        <div className="scroll-steps">
+          <div className="rhythm">
+            <div>
+              <b />
+              {blank().map((_, i) => (
+                <span key={i}>{i + 1}</span>
+              ))}
+            </div>
+            {grid.map((line, i) => (
+              <div key={i} style={{ opacity: off.includes(i) ? 0.4 : 1 }}>
+                <button
+                  aria-label={"Mute " + names[i]}
+                  aria-pressed={off.includes(i)}
+                  style={{ color: colors[i] }}
+                  onClick={() =>
+                    mute(
+                      off.includes(i)
+                        ? off.filter((n) => n !== i)
+                        : [...off, i],
+                    )
+                  }
+                >
+                  {i === 5 && c.id === "ko" ? "Chops" : names[i]}
+                </button>
+                {line.map((v, j) => (
+                  <button
+                    key={j}
+                    aria-label={names[i] + " step " + (j + 1)}
+                    aria-pressed={!!v}
+                    className={
+                      (playing && player.step % 16 === j ? "cursor " : "") +
+                      (j % 4 === 0 ? "down" : "")
+                    }
+                    style={{ background: v ? colors[i] : undefined }}
+                    onClick={() => edit(i, j)}
+                  >
+                    {v && i === 5 ? letter(v) : ""}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="shape-grid">
+          {chords.map((v, i) => (
+            <label key={i} className={playing && bar === i ? "current" : ""}>
+              Bar {i + 1}
+              <select
+                aria-label={"Chord " + (i + 1)}
+                value={v}
+                onChange={(e) =>
+                  setChords(
+                    chords.map((x, j) => (i === j ? +e.target.value : x)),
+                  )
+                }
+              >
+                {palette.map((p, k) => (
+                  <option value={k} key={k}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+              {padVoicing(palette[v], c.id).tones.join(" ")}
+            </label>
+          ))}
+        </div>
+        <PianoKeys
+          player={player}
+          selected={pitch}
+          choose={pick}
+          tones={palette[chords[bar]].tones}
+        />
+        <p>
+          Mint keys fit the {palette[chords[bar]].name} chord. Try landing on
+          one, then approach it from a neighboring key. Auditioning a key pauses
+          the loop.
+        </p>
+        <p>
+          {c.id === "field"
+            ? "Play the rhythm by hand on tape. The three drum rows share T3. Try voicing one note an octave lower for a smoother change."
+            : c.id === "xy"
+              ? "Use normal scale for drums, bass and pluck. On track 7 at 4× step duration, place the four chord shapes on 1, 5, 9 and 13."
+              : "Each block of four steps is a beat. Step 7 reads 1.2.3. To play different chords per bar, extend B and C to four bars. The Chops row stands in for your samples."}
+        </p>
+      </div>
+    </div>
+  );
+}

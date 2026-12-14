@@ -120,3 +120,17 @@ export const palette = [
   chordInfo("G", -2, "major"),
 ];
 export const startingChords = [0, 5, 2, 6];
+
+// Keep common tones in the same octave for the OP-1 field pad exercise.
+export function padVoicing(chord: (typeof palette)[number], style?: string) {
+  const intervals =
+    style === "field" && chord.name === "Em"
+      ? [7, 12, 15]
+      : style === "field" && chord.name === "F"
+        ? [4, 7, 12]
+        : chord.intervals;
+  return {
+    intervals,
+    tones: intervals.map((v) => letter(57 + chord.offset + v)),
+  };
+}

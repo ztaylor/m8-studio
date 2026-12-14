@@ -1,5 +1,5 @@
 name: Report a lesson correction
-description: Tell us where your M8 behaved differently from the guide.
+description: Tell us where your instrument behaved differently from the guide.
 title: "Lesson correction – "
 body:
   - type: input
@@ -12,7 +12,7 @@ body:
   - type: input
     id: device
     attributes:
-      label: M8 model and firmware
+      label: Instrument model and firmware
       placeholder: "Model:02, firmware 6.6.5"
     validations:
       required: true

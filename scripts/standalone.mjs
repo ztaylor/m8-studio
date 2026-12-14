@@ -50,7 +50,8 @@ notices.push(
   "scheduler\n" + readFileSync(join(dirname(scheduler), "LICENSE"), "utf8"),
 );
 const licenses = [
-  "M8 Studio · Code and original lessons\n" + readFileSync("LICENSE", "utf8"),
+  "Pocket Tracks · Code and original lessons\n" +
+    readFileSync("LICENSE", "utf8"),
   ...notices,
 ].join("\n\n");
 writeFileSync("dist/licenses.txt", licenses);
@@ -67,5 +68,5 @@ const html = source
       licenses +
       "</script></body>",
   );
-writeFileSync("dist/M8-Studio.html", html);
-console.log("Standalone trainer ready in dist/M8-Studio.html");
+writeFileSync("dist/Pocket-Tracks.html", html);
+console.log("Standalone trainer ready in dist/Pocket-Tracks.html");
