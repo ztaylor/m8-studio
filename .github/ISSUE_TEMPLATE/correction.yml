@@ -1,0 +1,30 @@
+name: Report a lesson correction
+description: Tell us where your M8 behaved differently from the guide.
+title: "Lesson correction – "
+body:
+  - type: input
+    id: step
+    attributes:
+      label: Lesson and step, or reference entry
+      placeholder: "Your first kick, step 2"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: M8 model and firmware
+      placeholder: "Model:02, firmware 6.6.5"
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened on the device?
+      description: Include the starting view, the exact keys you pressed and the result you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Suggested correction
+      description: A manual page, firmware note or short example helps others reproduce it. Remove any personal information from screenshots.

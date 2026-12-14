@@ -1,0 +1,938 @@
+import { useState, useEffect, useRef, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  AudioLines,
+  BookOpen,
+  NotebookPen,
+  ArrowLeft,
+  ArrowRight,
+  Search,
+  Settings2,
+  X,
+  Menu,
+  ChevronDown,
+  ChevronRight,
+  Bookmark,
+  CircleCheck,
+  Clock3,
+  Lightbulb,
+  Check,
+  ExternalLink,
+  Volume2,
+  Play,
+  Square,
+  GraduationCap,
+  PanelLeftClose,
+  PanelLeftOpen,
+  StickyNote,
+  FileText,
+  Keyboard,
+  Settings,
+  Sparkles,
+  SlidersHorizontal,
+  Layers3,
+  Drum,
+  Piano,
+  Radio,
+  ListMusic,
+  Waves,
+  CassetteTape,
+} from "lucide-react";
+
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-600.css";
+import "@fontsource/orbitron/latin-900.css";
+import { usePlayer, type Player } from "./audio";
+import { chapters, lessons, pageLink } from "./course";
+import { Harmony } from "./Harmony";
+import { Device, Keys } from "./Device";
+import { PartPlayer, Practice } from "./practice";
+import { Reference, reference, Sources } from "./reference";
+import { Chords } from "./Chords";
+import { pattern, songLength, startingChords } from "./song";
+import markUrl from "./mark.svg?inline";
+import "./styles.css";
+
+type Page = "Learn" | "Playground" | "Reference" | "Notebook";
+type Popup =
+  | "search"
+  | "settings"
+  | "note"
+  | "zoom"
+  | "sources"
+  | "complete"
+  | "shortcuts"
+  | null;
+const pages: Page[] = ["Learn", "Playground", "Reference", "Notebook"];
+const navIcons = [GraduationCap, AudioLines, BookOpen, NotebookPen];
+const icons = [
+  Layers3,
+  Drum,
+  Piano,
+  Waves,
+  ListMusic,
+  SlidersHorizontal,
+  CassetteTape,
+  Radio,
+];
+const chapterColors = [
+  "#70edcf",
+  "#fb91ad",
+  "#b49aff",
+  "#7fbbff",
+  "#ffb977",
+  "#e995fa",
+  "#6fe3ec",
+  "#fcdd8d",
+];
+type Dict<T> = Record<number, T>;
+function useStored<T>(key: string, defaultValue: T) {
+  const storageKey = "m8-studio:" + key;
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved !== null) return JSON.parse(saved) as T;
+    } catch {}
+    return defaultValue;
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(value));
+    } catch {
+      window.dispatchEvent(new Event("storage-failed"));
+    }
+  }, [value, storageKey]);
+  return [value, setValue] as const;
+}
+const pad = (n: number) => String(n).padStart(2, "0");
+const fmt = (n: number) => Math.floor(n / 60) + ":" + pad(Math.floor(n) % 60);
+const toggle = (list: number[], n: number) =>
+  list.includes(n) ? list.filter((v) => n !== v) : [...list, n];
+const waves = Array.from({ length: 59 }, (_, i) =>
+  Math.round(
+    3 +
+      Math.abs(
+        Math.sin(i * 0.41) +
+          0.65 * Math.cos(i * 0.68) +
+          0.6 * Math.sin(i * 5.6),
+      ) *
+        10,
+  ),
+);
+function Hero({ player }: { player: Player }) {
+  const playing = player.mode === "song";
+  return (
+    <section className={"banner " + (playing ? "listening" : "")}>
+      <div className="banner-info">
+        <div className="tag">
+          <span className="eq-icon">
+            {[6, 11, 17, 9, 13, 6].map((h, i) => (
+              <i key={i} style={{ height: h }} />
+            ))}
+          </span>
+          Guided project
+        </div>
+        <div className="song-name">Night Drive</div>
+        <div className="meta">
+          Synthwave <i /> 100 BPM <i /> A minor
+        </div>
+        <div className="preview">
+          <button onClick={() => player.play("song")}>
+            <span>
+              {playing ? (
+                <Square size={12} fill="currentColor" />
+              ) : (
+                <Play size={14} fill="currentColor" />
+              )}
+            </span>
+            {playing ? "Stop preview" : "Preview song"}
+          </button>
+          <div className="waveform" aria-hidden>
+            {waves.map((height, i) => (
+              <i
+                key={i}
+                style={{ height }}
+                className={
+                  playing &&
+                  (player.step * 0.15) / songLength >= i / waves.length
+                    ? "played"
+                    : ""
+                }
+              />
+            ))}
+          </div>
+          <span>
+            {fmt(playing ? player.step * 0.15 : Math.round(songLength))}
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
+function Copy({ children }: { children: string }) {
+  return (
+    <>
+      {children
+        .split("**")
+        .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
+    </>
+  );
+}
+function Modal({
+  close,
+  children,
+  title,
+}: {
+  close: () => void;
+  children: ReactNode;
+  title: string;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current!;
+    d.showModal();
+    d.querySelector<HTMLElement>('input[type="search"], textarea')?.focus();
+    return () => d.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      onCancel={close}
+      aria-label={title || "Expanded diagram"}
+      className={title ? "modal" : "modal expanded"}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div>
+        {title && (
+          <div className="modal-title">
+            <h2>{title}</h2>
+            <button aria-label="Close" className="icon-btn" onClick={close}>
+              <X size={19} />
+            </button>
+          </div>
+        )}
+        {children}
+      </div>
+    </dialog>
+  );
+}
+function SearchPanel({
+  open,
+  showRef,
+}: {
+  open: (id: number, n?: number) => void;
+  showRef: (tab: number) => void;
+}) {
+  const [q, setQ] = useState("");
+  const found = (s: string) =>
+    q
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .every((word) => s.toLowerCase().includes(word));
+  const matches = lessons
+    .map((l, id) => ({
+      l,
+      id,
+      n: l.steps.findIndex((s) =>
+        found([s.body, s.title, s.tip, s.keys, s.view].join(" ")),
+      ),
+    }))
+    .filter(({ l, n }) => n >= 0 || found(l.title + " " + l.goal));
+  const entries = reference.filter((row) => found(row.join(" ")));
+  return (
+    <div className="search-results">
+      <label className="filter">
+        <Search size={18} />
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Find a lesson, shortcut, or effect…"
+        />
+      </label>
+      <div className="results">
+        {!q && (
+          <button onClick={() => showRef(0)}>
+            <Keyboard size={17} />
+            All shortcuts <ChevronRight size={16} />
+          </button>
+        )}
+        {matches.map(({ l, id, n }) => (
+          <button
+            key={id}
+            onClick={() =>
+              open(id, found(l.title + " " + l.goal) ? undefined : n)
+            }
+          >
+            <span className="mono">{pad(id + 1)}</span>
+            <div>
+              {l.title}
+              <small>
+                {n >= 0 && q ? l.steps[n].title : chapters[l.group].title}
+              </small>
+            </div>
+            <ChevronRight size={16} />
+          </button>
+        ))}
+        {entries.map(([name, key, body, page]) => (
+          <details key={name}>
+            <summary>
+              {name} · {key}
+            </summary>
+            <p>
+              {body}{" "}
+              <a href={pageLink(page)} target="_blank" rel="noreferrer">
+                Manual p. {page} ↗
+              </a>
+            </p>
+          </details>
+        ))}
+        {!entries.length && !matches.length && (
+          <p>No matches. Try “bass”, “copy” or “ARP”.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+function App() {
+  const [current, select] = useStored("lesson", 0);
+  const [progress, mark] = useStored<Dict<number>>("step", {});
+  const [done, complete] = useStored<number[]>("complete", []);
+  const [saved, save] = useStored<number[]>("saved", []);
+  const [notes, write] = useStored<Dict<string>>("notes", {});
+  const [grid, setGrid] = useStored("pattern", pattern);
+  const [chords, setChords] = useStored("progression", startingChords);
+  const [volume, setVolume] = useStored("volume", 0.55);
+  const [large, setLarge] = useStored("largeType", false);
+  const [popup, show] = useState<Popup>(null);
+  const [tab, setTab] = useState(0);
+  const [page, setPage] = useState<Page>("Learn");
+  const [collapsed, collapse] = useState(false);
+  const [drawer, showDrawer] = useState(false);
+  const [storageFailed, fail] = useState(() => {
+    try {
+      return !window.localStorage;
+    } catch {
+      return true;
+    }
+  });
+  const lesson = lessons[current];
+  const n = progress[current] || 0;
+  const step = lesson.steps[n];
+  const [unfolded, unfold] = useState<number[]>([lesson.group]);
+  const percent = Math.round((100 * done.length) / lessons.length);
+  const player = usePlayer(volume);
+  const last = n === lesson.steps.length - 1;
+  const previous = () => {
+    if (n) move(n - 1);
+    else if (current) open(current - 1, lessons[current - 1].steps.length - 1);
+  };
+  function move(to: number) {
+    if (
+      player.mode === "lesson" ||
+      player.mode === "ear" ||
+      player.mode === "chords"
+    )
+      player.stop();
+    mark({ ...progress, [current]: to });
+  }
+  function navigate(where: Page) {
+    if (where !== page) player.stop();
+    setPage(where);
+    show(null);
+    showDrawer(false);
+    window.scrollTo(0, 0);
+  }
+  function open(id: number, index?: number) {
+    if (
+      player.mode === "lesson" ||
+      player.mode === "ear" ||
+      player.mode === "chords"
+    )
+      player.stop();
+    if (index !== undefined) mark({ ...progress, [id]: index });
+    select(id);
+    navigate("Learn");
+    if (!unfolded.includes(lessons[id].group)) unfold([lessons[id].group]);
+  }
+  function next() {
+    if (!last) {
+      move(n + 1);
+      return;
+    }
+    if (!done.includes(current)) complete([...done, current]);
+    if (
+      current === lessons.length - 1 ||
+      lesson.title === "Render Night Drive"
+    ) {
+      player.stop();
+      show("complete");
+      return;
+    }
+    open(current + 1, done.includes(current + 1) ? 0 : undefined);
+  }
+  function showRef(i: number) {
+    setTab(i);
+    navigate("Reference");
+  }
+  useEffect(() => {
+    function keys(e: KeyboardEvent) {
+      if (e.key === "Escape") showDrawer(false);
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        show("search");
+        return;
+      }
+      if (
+        popup ||
+        drawer ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)
+      )
+        return;
+      if (e.key === "?") show("shortcuts");
+      if (e.key === "/") {
+        e.preventDefault();
+        show("search");
+      }
+      if (page === "Learn") {
+        if (e.key === "ArrowRight" && !e.repeat) {
+          e.preventDefault();
+          next();
+        }
+        if (e.key === "ArrowLeft" && !e.repeat) {
+          e.preventDefault();
+          previous();
+        }
+        if (e.key === "b") save(toggle(saved, current));
+        if (e.key === "n") {
+          e.preventDefault();
+          show("note");
+        }
+      }
+    }
+    const warning = () => fail(true);
+    window.addEventListener("keydown", keys);
+    window.addEventListener("storage-failed", warning);
+    return () => {
+      window.removeEventListener("keydown", keys);
+      window.removeEventListener("storage-failed", warning);
+    };
+  });
+  useEffect(() => {
+    document
+      .querySelector(".lesson-link.active")
+      ?.scrollIntoView({ block: "nearest" });
+  }, [current, page, drawer, collapsed]);
+  const noteEditor = (
+    <>
+      <p className="note-label">
+        {pad(current + 1)} · {lesson.title}
+      </p>
+      <textarea
+        aria-label="Lesson notes"
+        placeholder="Jot down a setting, an idea, or what you heard…"
+        value={notes[current] || ""}
+        onChange={(e) => write({ ...notes, [current]: e.target.value })}
+      />
+      <div className="note-footer">
+        <span>
+          {storageFailed ? "Storage unavailable" : "Saved on this browser"}
+        </span>
+        <button className="primary" onClick={() => show(null)}>
+          Done <Check size={16} />
+        </button>
+      </div>
+    </>
+  );
+  const isLearn = page === "Learn";
+  const side = (
+    <aside>
+      <div className="course-progress">
+        <div>
+          <b>Course progress</b>
+          <span>{percent}%</span>
+        </div>
+        <progress
+          max={lessons.length}
+          value={done.length}
+          aria-label="Course progress"
+        />
+        <small>
+          {done.length} of {lessons.length} lessons complete
+        </small>
+      </div>
+      <div className="outline">
+        {chapters.map((chapter, i) => {
+          const Icon = icons[i],
+            expanded = unfolded.includes(i);
+          return (
+            <div key={i} className={"chapter " + (expanded ? "open" : "")}>
+              <button
+                className="chapter-btn"
+                aria-expanded={expanded}
+                onClick={() => unfold(toggle(unfolded, i))}
+              >
+                <Icon size={19} color={chapterColors[i]} strokeWidth={1.9} />
+                {chapter.title}
+                {chapter.lessons.every((l) =>
+                  done.some((id) => lessons[id].title === l.title),
+                ) && <Check size={14} />}
+                <ChevronDown size={16} />
+              </button>
+              {expanded && (
+                <div className="lesson-links">
+                  {lessons.map(
+                    (l, id) =>
+                      l.group === i && (
+                        <button
+                          key={id}
+                          aria-current={current === id ? "step" : undefined}
+                          className={
+                            "lesson-link " + (current === id ? "active" : "")
+                          }
+                          onClick={() =>
+                            open(id, done.includes(id) ? 0 : undefined)
+                          }
+                        >
+                          {done.includes(id) ? (
+                            <CircleCheck size={16} />
+                          ) : (
+                            <i />
+                          )}
+                          <span>{l.title}</span>
+                          {saved.includes(id) && (
+                            <Bookmark size={12} fill="currentColor" />
+                          )}
+                        </button>
+                      ),
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="rail-foot">
+        <button onClick={() => show("shortcuts")}>
+          <Keyboard size={17} />
+          Keyboard shortcuts<kbd>?</kbd>
+        </button>
+        <button onClick={() => show("sources")}>
+          <FileText size={16} />
+          Manual & firmware
+          <ExternalLink size={14} />
+        </button>
+      </div>
+    </aside>
+  );
+  return (
+    <div
+      className={
+        (collapsed || !isLearn ? "hide-sidebar " : "") +
+        (drawer ? "drawer " : "") +
+        (large ? "large-type" : "")
+      }
+    >
+      <header>
+        <div className="brand-zone">
+          {isLearn && (
+            <button
+              className="icon-btn mobile-menu"
+              aria-label="Course outline"
+              onClick={() => showDrawer(!drawer)}
+            >
+              {drawer ? <X size={21} /> : <Menu size={21} />}
+            </button>
+          )}
+          <button
+            className="brand"
+            onClick={() => navigate("Learn")}
+            aria-label="M8 Studio home"
+          >
+            <img src={markUrl} alt="M8" />
+            Studio
+          </button>
+          {isLearn && (
+            <button
+              aria-label="Toggle sidebar"
+              title="Toggle sidebar"
+              className="icon-btn collapse"
+              onClick={() => collapse(!collapsed)}
+            >
+              {collapsed ? (
+                <PanelLeftOpen size={17} />
+              ) : (
+                <PanelLeftClose size={17} />
+              )}
+            </button>
+          )}
+        </div>
+        <nav>
+          {pages.map((p, i) => {
+            const Icon = navIcons[i];
+            return (
+              <button
+                key={p}
+                onClick={() => navigate(p)}
+                className={page === p ? "chosen" : ""}
+              >
+                <Icon size={18} strokeWidth={1.9} />
+                {p}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="utilities">
+          <button
+            className="quick-search"
+            aria-label="Search"
+            onClick={() => show("search")}
+          >
+            <Search size={16} />
+            <span>Search</span>
+            <kbd>⌘ K</kbd>
+          </button>
+          <button
+            className="icon-btn"
+            aria-label="Settings"
+            title="Settings"
+            onClick={() => show("settings")}
+          >
+            <Settings size={20} />
+          </button>
+        </div>
+      </header>
+      {isLearn && side}
+      {drawer && (
+        <button
+          aria-label="Close navigation"
+          className="shade"
+          onClick={() => showDrawer(false)}
+        />
+      )}
+      <main>
+        {isLearn ? (
+          <div className="workspace">
+            <Hero player={player} />
+            <div className="study">
+              <article>
+                <div className="label-line">
+                  <span className="eyebrow">Lesson {pad(current + 1)}</span>
+                  <span className="dot" /> <Clock3 size={14} />
+                  {lesson.minutes} min
+                  <div>
+                    <button
+                      className={"icon-btn " + (notes[current] ? "accent" : "")}
+                      aria-label="Lesson notes"
+                      title="Lesson notes"
+                      onClick={() => show("note")}
+                    >
+                      <StickyNote size={18} />
+                    </button>
+                    <button
+                      className="icon-btn"
+                      title={
+                        saved.includes(current)
+                          ? "Remove bookmark"
+                          : "Bookmark lesson"
+                      }
+                      aria-label="Bookmark lesson"
+                      aria-pressed={saved.includes(current)}
+                      onClick={() => save(toggle(saved, current))}
+                    >
+                      <Bookmark
+                        size={18}
+                        fill={saved.includes(current) ? "currentColor" : "none"}
+                      />
+                    </button>
+                  </div>
+                </div>
+                <h1>{lesson.title}</h1>
+                <p className="goal">{lesson.goal}</p>
+                <div className="reading" key={current + "-" + n}>
+                  <div className="stepper">
+                    <span>
+                      Step {n + 1} of {lesson.steps.length}
+                    </span>
+                    <div>
+                      {lesson.steps.map((s, i) => (
+                        <button
+                          key={i}
+                          title={s.title}
+                          aria-label={"Step " + (i + 1) + " " + s.title}
+                          aria-current={i === n ? "step" : undefined}
+                          className={i <= n ? "filled" : ""}
+                          onClick={() => move(i)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <h2>{step.title}</h2>
+                  <p>
+                    <Copy>{step.body}</Copy>
+                  </p>
+                  {step.keys && <Keys value={step.keys} />}
+                  <div className="callout">
+                    <Lightbulb size={19} />
+                    <div>
+                      <Copy>{step.tip}</Copy>
+                    </div>
+                  </div>
+                </div>
+                <div className="next-row">
+                  <button
+                    className="secondary"
+                    disabled={!current && !n}
+                    onClick={previous}
+                  >
+                    <ArrowLeft size={17} /> Back
+                  </button>
+                  <button className="primary" onClick={next}>
+                    {last
+                      ? done.includes(current)
+                        ? "Continue"
+                        : "Complete lesson"
+                      : "Next step"}
+                    {last ? <Check size={17} /> : <ArrowRight size={17} />}
+                  </button>
+                </div>
+                {step.view !== "Harmony" && lesson.track !== undefined && (
+                  <PartPlayer
+                    key={"part-" + current + "-" + n}
+                    track={step.focus === "register" ? 5 : lesson.track}
+                    player={player}
+                    open={() => navigate("Playground")}
+                  />
+                )}
+                <div className="citations">
+                  <BookOpen size={14} /> Manual{" "}
+                  {lesson.pages.map((p) => (
+                    <a
+                      key={p}
+                      href={pageLink(p)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      p. {p}
+                    </a>
+                  ))}
+                  {done.includes(current) && (
+                    <button onClick={() => complete(toggle(done, current))}>
+                      Mark incomplete
+                    </button>
+                  )}
+                </div>
+              </article>
+              {step.view === "Harmony" ? (
+                <Harmony
+                  key={current + "-" + n}
+                  player={player}
+                  focus={step.focus}
+                />
+              ) : step.view === "Chords" ? (
+                <Chords player={player} chords={chords} setChords={setChords} />
+              ) : (
+                <Device
+                  key={current + "-" + n}
+                  step={step}
+                  track={lesson.track}
+                  zoom={() => show("zoom")}
+                />
+              )}
+            </div>
+          </div>
+        ) : page === "Playground" ? (
+          <Practice
+            player={player}
+            chords={chords}
+            setChords={setChords}
+            grid={grid}
+            setGrid={setGrid}
+          />
+        ) : page === "Reference" ? (
+          <Reference key={tab} initial={tab} open={open} />
+        ) : (
+          <div className="subpage notebook">
+            <div className="eyebrow">Night Drive</div>
+            <h1>Notebook</h1>
+            <p>
+              Bookmarks and lesson notes save automatically in this browser.
+            </p>
+            <button className="primary" onClick={() => show("note")}>
+              <NotebookPen size={16} />
+              Write a note for lesson {pad(current + 1)}
+            </button>
+            {!saved.length && !Object.values(notes).some(Boolean) && (
+              <div className="panel empty">
+                <Bookmark size={26} />
+                <h3>Your first idea goes here</h3>
+                <p>
+                  Use the bookmark or note icon next to any lesson to keep it
+                  here.
+                </p>
+              </div>
+            )}
+            {lessons.map(
+              (l, id) =>
+                (notes[id] || saved.includes(id)) && (
+                  <div className="panel note-card" key={id}>
+                    <div>
+                      <button onClick={() => open(id)}>
+                        {pad(id + 1)} · {l.title}
+                        <ChevronRight size={16} />
+                      </button>
+                      <button
+                        aria-label="Bookmark"
+                        aria-pressed={saved.includes(id)}
+                        className="icon-btn"
+                        onClick={() => save(toggle(saved, id))}
+                      >
+                        <Bookmark
+                          size={18}
+                          fill={saved.includes(id) ? "currentColor" : "none"}
+                        />
+                      </button>
+                    </div>
+                    <textarea
+                      aria-label={"Notes for " + l.title}
+                      value={notes[id] || ""}
+                      placeholder="Add your thoughts…"
+                      onChange={(e) =>
+                        write({ ...notes, [id]: e.target.value })
+                      }
+                    />
+                  </div>
+                ),
+            )}
+          </div>
+        )}
+      </main>
+      {(player.error || storageFailed) && (
+        <div role="alert">
+          {player.error ||
+            "Storage unavailable. Changes will last until reload."}
+        </div>
+      )}
+      {popup && (
+        <Modal
+          title={
+            {
+              search: "Search M8 Studio",
+              settings: "Trainer settings",
+              note: "Lesson notes",
+              zoom: "",
+              sources: "Manual & firmware",
+              complete: "",
+              shortcuts: "Keyboard shortcuts",
+            }[popup]
+          }
+          close={() => show(null)}
+        >
+          {popup === "zoom" ? (
+            <Device
+              step={step}
+              track={lesson.track}
+              expanded
+              zoom={() => show(null)}
+            />
+          ) : popup === "note" ? (
+            noteEditor
+          ) : popup === "sources" ? (
+            <Sources />
+          ) : popup === "settings" ? (
+            <div className="settings">
+              <label>
+                <Volume2 size={18} />
+                Preview volume{" "}
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step=".01"
+                  value={volume}
+                  onChange={(e) => setVolume(+e.target.value)}
+                />
+              </label>
+              <label>
+                <Settings2 size={18} />
+                Larger lesson text{" "}
+                <input
+                  type="checkbox"
+                  checked={large}
+                  onChange={() => setLarge(!large)}
+                />
+              </label>
+              <p>
+                Follow along on your Model:02. The diagram illustrates each
+                step. Audio is synthesized in your browser and approximates the
+                arrangement. Nothing is sent to your M8.
+              </p>
+              <button className="soft" onClick={() => show("sources")}>
+                Manual & firmware <ChevronRight size={15} />
+              </button>
+            </div>
+          ) : popup === "search" ? (
+            <SearchPanel open={open} showRef={showRef} />
+          ) : popup === "shortcuts" ? (
+            <div className="shortcuts">
+              {[
+                ["Previous / next step", "← / →"],
+                ["Search", "⌘ K or /"],
+                ["Bookmark lesson", "B"],
+                ["Write a note", "N"],
+                ["Trainer shortcuts", "?"],
+                ["Close dialog", "Esc"],
+              ].map(([name, keys]) => (
+                <div key={name}>
+                  {name}
+                  <kbd>{keys}</kbd>
+                </div>
+              ))}
+              <button className="soft" onClick={() => showRef(0)}>
+                See M8 key combinations <ArrowRight size={15} />
+              </button>
+            </div>
+          ) : (
+            <div className="congrats">
+              <Sparkles size={30} />
+              <h2>
+                {current === lessons.length - 1
+                  ? "Keep creating"
+                  : "Night Drive is yours"}
+              </h2>
+              <p>
+                {done.length} of {lessons.length} lessons complete.{" "}
+                {current === lessons.length - 1
+                  ? "Revisit your bookmarked ideas and take one into a new song."
+                  : "Your first arrangement has a beginning, a lift and a landing. Explore the extra studio sessions for your next song."}
+              </p>
+              <button
+                className="primary"
+                onClick={() =>
+                  current === lessons.length - 1
+                    ? navigate("Notebook")
+                    : open(current + 1)
+                }
+              >
+                {current === lessons.length - 1
+                  ? "Notebook"
+                  : "Explore sound design"}
+                <ArrowRight size={16} />
+              </button>
+              <button className="soft" onClick={() => show(null)}>
+                Stay here
+              </button>
+            </div>
+          )}
+        </Modal>
+      )}
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
