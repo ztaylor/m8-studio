@@ -10,7 +10,7 @@
 
 | Course | Song | What you'll do |
 | --- | --- | --- |
-| [Dirtywave M8 Model:02](https://ztaylor.github.io/pocket-tracks/#m8) · 32 lessons | **Night Drive** · Synthwave · 100 BPM | Build phrases and chains, write a hook in A minor and render a stereo WAV. |
+| [Dirtywave M8 Model:02](https://ztaylor.github.io/pocket-tracks/#m8) · 79 lessons | **Night Drive** · Synthwave · 100 BPM | Write and render Night Drive, then turn a four-bar idea into a single of your own. |
 | [OP-1 field](https://ztaylor.github.io/pocket-tracks/#field) · 50 lessons | **Slow Bloom** · Shoegaze · 78 BPM | Connect Am–F–C–Em with tiny finger movements, overdub four stereo tracks and play the mixer like an instrument. |
 | [OP-XY](https://ztaylor.github.io/pocket-tracks/#xy) · 56 lessons | **Polar Drift** · Electro · 124 BPM | Fit a four-bar pad over a one-bar beat, give one note a different filter setting and chain scenes into a song. |
 | [EP-133 K.O. II](https://ztaylor.github.io/pocket-tracks/#ko) · 48 lessons | **Sun Cut** · East Coast boom bap · 88 BPM | Build an original DJ Premier–inspired beat with a dry snare, chopped piano, a bass that turns C into Am7 and a vocal hook made from your own words. |
@@ -25,7 +25,7 @@ The trainer runs in a desktop browser. No account, installation, sample pack or 
 
 ### Try this by ear
 
-Open **A minor** beside a Teenage Engineering diagram or in the M8 **Playground**. Pick Am and play **A C E C** with **Melody**, then **Together**. Switch to F and listen for the way E pulls against it. Pick the third slot and change E to F. Choose **Push ahead** to hear how the same four notes feel when the middle two arrive early. Use **+** twice to transpose the pitched parts together and tap the number to get back to A minor.
+Open **A minor** beside a hardware diagram. Pick Am and play **A C E C** with **Melody**, then **Together**. Switch to F and listen for the way E pulls against it. Pick the third slot and change E to F. Choose **Push ahead** to hear how the same four notes feel when the middle two arrive early. Use **+** twice to transpose the pitched parts together and tap the number to get back to A minor.
 
 In [Sun Cut](https://ztaylor.github.io/pocket-tracks/#ko), choose **Layer mixer**, start playback and solo C. Now bring the other groups back. The piano plays C E G, but the A in the bass makes the combined chord Am7. Listen to how the voice lands around the snare. The browser synthesizes short sounds to mark the cuts. You record the actual words on the K.O. II.
 
@@ -47,7 +47,7 @@ Each course has eleven chapters. The first four take one song from a blank proje
 
 ## Inside the M8 course
 
-There are **32 lessons in 107 steps**. The first 24 take the song all the way to a render. You can jump to any lesson.
+There are **79 lessons in 250 steps** across 16 chapters. The first 24 take Night Drive from a blank song to a WAV. If you already finished the original course, start at **33 · Make a safe workbench**. For a fresh writing session, jump to **74 · Start from a feeling**.
 
 | Lessons | What you'll make           | What you'll learn on the M8                                   |
 | ------- | -------------------------- | ------------------------------------------------------------- |
@@ -58,9 +58,28 @@ There are **32 lessons in 107 steps**. The first 24 take the song all the way to
 | 18–20   | A 24-bar arrangement       | Silent chains, cloning, variation and Live mode               |
 | 21–24   | A finished mix             | Register, EQ, sends, limiting, rendering and bundles          |
 | 25–28   | A library of sounds        | Wavetables, FM, recording, slicing and resampling             |
-| 29–32   | Your next song             | Scales, chance, MIDI, custom settings and new progressions    |
+| 29–32 | A remix of Night Drive | Scales, chance, MIDI, custom settings and new progressions |
+| 33–39 | A variation that leaves the original intact | Clone at the right level, interpolate, swing, fit triplets and move a single note |
+| 40–44 | An A minor hook by ear | Build all seven triads, write a reply, change the bass and transpose the hook |
+| 45–51 | Phrases that change as they play | Table clocks, note and velocity maps, TBX, pitch, repeats and chance |
+| 52–57 | Expressive patches | Wavsynth, Macrosynth, FM, Hypersynth, tracking and triggered envelopes |
+| 58–62 | A desk kit and a vocal pad | Record with the Model:02 mic, trim, chop, loop, resample and repitch |
+| 63–67 | A mix with a clear focal point | Shared EQ, space, effect automation, compression and limiting |
+| 68–73 | A live arrangement and a studio pass | Cue chains, map the screen, record MIDI, capture external gear and export stems |
+| 74–79 | Your own single | Write a brief, build two contrasting sections, arrange, listen, render and reopen a bundle |
 
-**Reference** includes M8 key combinations, FX commands, a view map, a hex converter and links to the relevant manual pages. **Notebook** keeps your settings, lyric fragments and ideas beside the lessons where you saved them.
+### Try an idea before entering it on the M8
+
+[![Section B of a new M8 song with a four-bar sketch, a chord and a melody on hex rows](docs/m8-sketch.png)](https://ztaylor.github.io/pocket-tracks/#m8)
+
+1. Open **Sketch** beside the M8 diagram. Pick bar 1. Choose row **0** and tap **A**, row **3** and **C**, then row **7** and **E**. Press **Hear bar**.
+2. Choose **Copy A to B** and change the first chord to F. Listen to the same E over F. Try moving E up to F. Switch between A and B to compare.
+3. Try **07 / 05** while looping. The second row now arrives a tick later. The next pair still starts on time. Use **Solo lead** to check whether the rhythm works without drums.
+4. Download **Row sheet**. The text file lists both sections, note attacks in hex rows, the bass transpose values and Hypersynth intervals for chromatic entry. You choose the sounds, releases and arrangement on the hardware. The file is a guide for manual entry and cannot be loaded as an M8 project.
+
+Sketch keeps one song with up to two four-bar sections. It saves separately from your Playground edits. Download the sheet before choosing **New sketch**. The **A minor** tab is a separate ear exercise with a playable keyboard. Use it to explore a key change without changing your sketch.
+
+Use **Reference → Lessons** to search by chapter, control or technique and open the exact step. Select a gesture under a workshop diagram to isolate the buttons for that action. **Reference** also includes M8 key combinations, FX commands, a view map, a hex converter and links to the relevant manual pages. **Notebook** keeps your settings, lyric fragments and ideas beside the lessons where you saved them.
 
 ### Trainer shortcuts
 
@@ -79,7 +98,7 @@ Download [Pocket-Tracks.html](https://github.com/ztaylor/pocket-tracks/releases/
 
 Progress, notes, bookmarks, preferences, the edited pattern and the chord builder save in **local browser storage**. The app has no analytics or sync service. Use the same browser and address to resume. The website and downloaded file have separate storage, and some browsers restrict storage for local files. Clearing site data can erase your notes. Save your actual music on your instrument.
 
-**Returning from Pocket Tracks 2.0?** Your original lessons keep their positions. The added chapters increase the total, so your percentage may change. Slow Bloom and Sun Cut have new starting scores. Edited Playground patterns and chord selections stay in place. **Reset** replaces those edits with the current song. The four-note listening exercise stays with you while you work through the steps and clears when you switch instruments or reload.
+**Returning from Pocket Tracks 2.0 or 2.1?** Your original lessons keep their positions. The added chapters increase the total, so your percentage may change. Slow Bloom and Sun Cut have new starting scores. Edited Playground patterns and chord selections stay in place. **Reset** replaces those edits with the current song. The four-note listening exercise stays with you while you work through the steps and clears when you switch instruments or reload.
 
 **Returning from M8 Studio?** The repository and Pages address have changed. Update your bookmark to [Pocket Tracks](https://ztaylor.github.io/pocket-tracks/). The hosted app still uses the original M8 storage keys on the same GitHub Pages origin. Open it in the same browser profile to pick up your M8 course. Each instrument has its own progress, notebook, pattern and harmony. Preview volume and text size are shared. Old offline copies may have separate browser storage.
 
@@ -87,7 +106,7 @@ Progress, notes, bookmarks, preferences, the edited pattern and the chord builde
 
 This is an independent learning project, unaffiliated with Dirtywave or Teenage Engineering. The diagrams simplify the display and Web Audio approximates the musical parts. The trainer does not read your device, check your key presses or transfer projects. Patch values and musical choices are starting points.
 
-The M8 course was checked on December 13, 2026 against the [Dirtywave operation manual 6.5.2](https://cdn.shopify.com/s/files/1/0455/0485/6229/files/m8_operation_manual_v20260421.pdf?v=1776791699) and [firmware changes through 6.6.5](https://github.com/Dirtywave/M8Firmware/blob/main/changelog.txt). Newer controls are marked in the lessons. See [Dirtywave’s downloads](https://dirtywave.com/pages/resources-downloads) for updates.
+The M8 course was checked on December 14, 2026 against the [Dirtywave operation manual 6.5.2](https://cdn.shopify.com/s/files/1/0455/0485/6229/files/m8_operation_manual_v20260421.pdf?v=1776791699) and [firmware changes through 6.6.5](https://github.com/Dirtywave/M8Firmware/blob/main/changelog.txt). Newer controls are marked in the lessons. See [Dirtywave’s downloads](https://dirtywave.com/pages/resources-downloads) for updates.
 
 The other courses use the following official guides and firmware notes, reviewed December 14, 2026. Follow the links under each lesson to check a procedure. Browser sounds are original approximations. Your kit, samples and preset choices will sound different.
 
@@ -119,7 +138,7 @@ pnpm test:browser
 
 The build type-checks the project and creates both a static site in `dist/` and the single-file `dist/Pocket-Tracks.html`. See [testing and releases](docs/verification.md) for hosted checks and the publishing workflow.
 
-To contribute, start with [the catalog](src/library.ts), [M8 lessons](src/course.ts), [field](src/field.ts), [XY](src/xy.ts), [K.O. II](src/ko.ts), [hardware controls](src/hardware.ts), [listening exercises](src/lessons/music.ts), [reference entries](src/reference.tsx), [score and chord data](src/song.ts) or the [audio engine](src/audio.ts). For hardware changes, include the manual page, firmware note or observation that supports your edit.
+To contribute, start with [the catalog](src/library.ts), [Night Drive](src/course.ts), [M8 workshops](src/lessons/m8.ts), [M8 Sketch](src/sketch.ts), [field](src/field.ts), [XY](src/xy.ts), [K.O. II](src/ko.ts), [hardware controls](src/hardware.ts), [listening exercises](src/lessons/music.ts), [reference entries](src/reference.tsx), [score and chord data](src/song.ts) or the [audio engine](src/audio.ts). For hardware changes, include the manual page, firmware note or observation that supports your edit.
 
 ## License and credits
 

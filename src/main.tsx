@@ -1,3 +1,6 @@
+import { useSketchCursor } from "./SketchPad";
+import { emptySketch, sketchMix, type Sketch } from "./sketch";
+import type { M8Panel } from "./Device";
 import { MusicSession } from "./Music";
 import {
   createContext,
@@ -112,24 +115,24 @@ const chapterColors = [
 ];
 type Dict<T> = Record<number, T>;
 const Active = createContext(catalog[0]);
-function useStored<T>(key: string, defaultValue: T) {
+function useStored<T>(key: string, defaultValue: T, enabled = true) {
   const active = useContext(Active);
   const storageKey =
     prefix(["volume", "largeType"].includes(key) ? "m8" : active.id) + key;
   const [value, setValue] = useState<T>(() => {
     try {
-      const saved = localStorage.getItem(storageKey);
+      const saved = enabled ? localStorage.getItem(storageKey) : null;
       if (saved !== null) return JSON.parse(saved) as T;
     } catch {}
     return defaultValue;
   });
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(value));
+      if (enabled) localStorage.setItem(storageKey, JSON.stringify(value));
     } catch {
       window.dispatchEvent(new Event("storage-failed"));
     }
-  }, [value, storageKey]);
+  }, [value, storageKey, enabled]);
   return [value, setValue] as const;
 }
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -147,28 +150,49 @@ const waves = Array.from({ length: 59 }, (_, i) =>
         10,
   ),
 );
-function Hero({ player }: { player: Player }) {
+function Hero({
+  player,
+  project,
+  answer,
+  solo,
+}: {
+  player: Player;
+  project?: Sketch;
+  answer: boolean;
+  solo: boolean;
+}) {
   const c = useContext(Active),
-    dt = 15 / c.tempo,
-    songLength = c.arrangement.length * 64 * dt;
-  const playing = player.mode === "song";
+    tempo = project?.tempo ?? c.tempo,
+    dt = 15 / tempo,
+    songLength = (project ? 1 : c.arrangement.length) * 64 * dt;
+  const playing = player.mode === (project ? "draft" : "song");
+  const playTime = (project ? player.step % 64 : player.step) * dt;
   return (
     <section className={"banner " + c.id + " " + (playing ? "listening" : "")}>
-      <div className="banner-info">
+      <div className={"banner-info" + (project ? " personal" : "")}>
         <div className="tag">
           <span className="eq-icon">
             {[6, 11, 17, 9, 13, 6].map((h, i) => (
               <i key={i} style={{ height: h }} />
             ))}
           </span>
-          Guided project
+          {project ? "Independent project" : "Guided project"}
         </div>
-        <div className="song-name">{c.song}</div>
+        <div className="song-name">
+          {project ? project.name.trim() || "Your own single" : c.song}
+        </div>
         <div className="meta">
-          {c.genre} <i /> {c.tempo} BPM <i /> {c.key}
+          {project ? (answer ? "Section B" : "Section A") : c.genre} <i />{" "}
+          {tempo} BPM <i /> {c.key}
         </div>
         <div className="preview">
-          <button onClick={() => player.play("song", score(c))}>
+          <button
+            onClick={() =>
+              project
+                ? player.play("draft", sketchMix(project, solo, answer))
+                : player.play("song", score(c))
+            }
+          >
             <span>
               {playing ? (
                 <Square size={12} fill="currentColor" />
@@ -176,7 +200,11 @@ function Hero({ player }: { player: Player }) {
                 <Play size={14} fill="currentColor" />
               )}
             </span>
-            {playing ? "Stop preview" : "Preview song"}
+            {playing
+              ? "Stop preview"
+              : project
+                ? "Preview sketch"
+                : "Preview song"}
           </button>
           <div className="waveform" aria-hidden>
             {waves.map((height, i) => (
@@ -184,16 +212,14 @@ function Hero({ player }: { player: Player }) {
                 key={i}
                 style={{ height }}
                 className={
-                  playing && (player.step * dt) / songLength >= i / waves.length
+                  playing && playTime / songLength >= i / waves.length
                     ? "played"
                     : ""
                 }
               />
             ))}
           </div>
-          <span>
-            {fmt(playing ? player.step * dt : Math.round(songLength))}
-          </span>
+          <span>{fmt(playing ? playTime : Math.round(songLength))}</span>
         </div>
       </div>
     </section>
@@ -278,6 +304,7 @@ function SearchPanel({
             s.tip,
             s.keys,
             s.view,
+            s.example?.join(" "),
           ].join(" "),
         ),
       ),
@@ -365,6 +392,9 @@ function App() {
       window.dispatchEvent(new Event("storage-failed"));
     }
   }, [c, grid, chords]);
+  const cursor = useSketchCursor();
+  const [draft, saveDraft] = useStored("sketch", emptySketch, !te);
+  const [zoomM8, setZoomM8] = useState<M8Panel>("M8");
   const [volume, setVolume] = useStored("volume", 0.55);
   const [large, setLarge] = useStored("largeType", false);
   const [zoomMusic, setZoomMusic] =
@@ -396,6 +426,7 @@ function App() {
   function move(to: number) {
     if (
       player.mode === "lesson" ||
+      player.mode === "draft" ||
       player.mode === "ear" ||
       player.mode === "chords"
     )
@@ -412,6 +443,7 @@ function App() {
   function open(id: number, index?: number) {
     if (
       player.mode === "lesson" ||
+      player.mode === "draft" ||
       player.mode === "ear" ||
       player.mode === "chords"
     )
@@ -700,7 +732,14 @@ function App() {
       <main>
         {isLearn ? (
           <div className="workspace">
-            <Hero player={player} />
+            <Hero
+              player={player}
+              project={
+                !te && lesson.group === chapters.length - 1 ? draft : undefined
+              }
+              answer={cursor.answer}
+              solo={cursor.solo}
+            />
             <div className="study">
               <article>
                 <div className="label-line">
@@ -801,11 +840,13 @@ function App() {
                     <a href={source} target="_blank" rel="noreferrer">
                       {c.id === "field"
                         ? "p. " + source.split("=")[1]
-                        : source.split("/").pop()?.replaceAll("-", " ")}{" "}
+                        : te
+                          ? source.split("/").pop()?.replaceAll("-", " ")
+                          : "Firmware notes"}{" "}
                       ↗
                     </a>
                   )}
-                  {lesson.pages.map((p) => (
+                  {(step.pages ?? lesson.pages).map((p) => (
                     <a
                       key={p}
                       href={pageLink(p)}
@@ -846,7 +887,11 @@ function App() {
                   key={current + "-" + n}
                   step={step}
                   track={lesson.track}
-                  zoom={() => show("zoom")}
+                  {...{ draft, saveDraft, player, cursor }}
+                  zoom={(tab) => {
+                    setZoomM8(tab);
+                    show("zoom");
+                  }}
                 />
               )}
             </div>
@@ -963,6 +1008,8 @@ function App() {
               <Device
                 step={step}
                 track={lesson.track}
+                {...{ draft, saveDraft, player, cursor }}
+                startPanel={zoomM8}
                 expanded
                 zoom={() => show(null)}
               />
@@ -1034,13 +1081,17 @@ function App() {
               <Sparkles size={30} />
               <h2>
                 {current === lessons.length - 1
-                  ? "Keep creating"
+                  ? te
+                    ? "Keep creating"
+                    : "Your own single"
                   : c.song + " is yours"}
               </h2>
               <p>
                 {done.length} of {lessons.length} lessons complete.{" "}
                 {current === lessons.length - 1
-                  ? "Revisit your bookmarked ideas and take one into a new song."
+                  ? !te
+                    ? "Keep the render and bundle together. Visit your Notebook for the decisions you want to carry into the next track."
+                    : "Revisit your bookmarked ideas and take one into a new song."
                   : "Your first arrangement has a beginning, a lift and a landing. Explore the extra studio sessions for your next song."}
               </p>
               <button

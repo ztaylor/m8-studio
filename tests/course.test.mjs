@@ -17,7 +17,12 @@ import {
   letter,
 } from "../src/song.ts";
 test("each lesson has source pages, keys or an ear exercise, and a diagram", () => {
-  assert.equal(chapters.length, 8);
+  assert.equal(chapters.length, 16);
+  assert.equal(lessons[23].title, "Render Night Drive");
+  assert.equal(lessons[31].title, "Write your next song");
+  assert.equal(lessons[32].title, "Make a safe workbench");
+  assert.equal(chapters.at(-1).title, "Your own single");
+  assert.equal(lessons.at(-1).title, "Release your own single");
   assert.equal(new Set(lessons.map((l) => l.title)).size, lessons.length);
   for (const l of lessons) {
     assert.ok(l.steps.length >= 3);
@@ -99,5 +104,35 @@ test("every chord uses scale notes and lands on the same root as its transposed 
       (ch.ph === "05" ? 53 : 57) + ch.padOffset,
       45 + ch.offset + 12,
     );
+  }
+});
+
+test("every new M8 exercise has an illustrated, playable gesture and step-level sources", () => {
+  const keys = /^(SHIFT|OPTION|EDIT|PLAY|↑|↓|←|→|TOUCH)$/;
+  const exercises = lessons.slice(32).flatMap((l) => l.steps);
+  assert.equal(exercises.length, 143);
+  for (const s of exercises) {
+    assert.ok(
+      s.pages.length &&
+        s.pages.every((p) => pageLink(p).endsWith("#page=" + (p + 7))),
+      s.title,
+    );
+    assert.ok(
+      s.example.length <= 10 && s.example.some((l) => l.startsWith("*")),
+      s.title,
+    );
+    assert.ok(
+      s.example.every((line) => line.replace(/^\*/, "").length <= 29),
+      s.title,
+    );
+    assert.equal(s.cue.split("|").join(" · "), s.keys);
+    for (const gesture of s.cue.split("|")) {
+      const parts = gesture.split(" ");
+      assert.ok(
+        parts.some((k) => keys.test(k)) &&
+          parts.every((k) => keys.test(k) || /^(\+|>|×[2-4])$/.test(k)),
+        s.title + " " + gesture,
+      );
+    }
   }
 });

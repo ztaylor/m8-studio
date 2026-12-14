@@ -1,3 +1,5 @@
+import { StepIndex } from "./Sessions";
+import { catalog } from "./library";
 import { useState } from "react";
 import { ExternalLink, Search, ChevronRight } from "lucide-react";
 import { pageLink, support, changes, chapters, lessons } from "./course";
@@ -319,7 +321,7 @@ export function Sources() {
     <div className="sources">
       <h3>Dirtywave documentation</h3>
       <p>
-        Model:02 · Checked December 13, 2026. The official manual covers 6.5.2.
+        Model:02 · Checked December 14, 2026. The official manual covers 6.5.2.
         The firmware notes cover newer features through 6.6.5. The diagrams are
         teaching examples. Your theme, numbers and labels may vary.
       </p>
@@ -392,12 +394,13 @@ const tabs = [
   "View map",
   "Hex converter",
   "Manual",
+  "Lessons",
 ];
 export function Reference({
   open,
   initial,
 }: {
-  open: (id: number) => void;
+  open: (id: number, index?: number) => void;
   initial: number;
 }) {
   const [tab, choose] = useState(initial);
@@ -469,6 +472,8 @@ export function Reference({
           <ViewMap view="Song" />
         ) : tab === 3 ? (
           <Hex />
+        ) : tab === 5 ? (
+          <StepIndex c={catalog[0]} open={open} />
         ) : (
           <Sources />
         )}

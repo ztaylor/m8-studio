@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { palette, scale, refNotes, leadSteps } from "./song";
+import { hex, palette, scale, refNotes, leadSteps } from "./song";
 import type { Instrument } from "./session";
 import type { Player } from "./audio";
 import { pads } from "./hardware";
@@ -251,7 +251,11 @@ export function Music({
             }
             onClick={() => pick(i)}
           >
-            <small>Step {timing[i] + 1}</small>
+            <small>
+              {id === "m8"
+                ? "Row " + hex(timing[i], 1)
+                : "Step " + (timing[i] + 1)}
+            </small>
             {name(degree(n))}
           </button>
         ))}

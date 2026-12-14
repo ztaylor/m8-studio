@@ -201,9 +201,10 @@ function synth(
     tone(envelope(out, 0.04, dt * 3), "sine", f * 2, dt * 3);
   }
 }
-export type AudioMode = "song" | "lab" | "lesson" | "ear" | "chords";
+export type AudioMode = "draft" | "song" | "lab" | "lesson" | "ear" | "chords";
 export type Mix = {
   grid: Pattern;
+  leadBars?: Pattern;
   muted: number[];
   tempo: number;
   swing: number;
@@ -330,7 +331,9 @@ export function usePlayer(volume: number) {
                   ? grid[i][tick % 16]
                     ? grid[i][tick % 16] + chord.offset
                     : 0
-                  : eventAt(grid, i, tick, full && !section);
+                  : i === 5 && mix.current.leadBars
+                    ? mix.current.leadBars[bar][tick % 16]
+                    : eventAt(grid, i, tick, full && !section);
             if (val || muted.includes(i))
               voices[i]?.gain.setTargetAtTime(0, when, 0.004);
             if (val && !muted.includes(i)) {

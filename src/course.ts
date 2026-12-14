@@ -1,7 +1,7 @@
+import { m8Studies } from "./lessons/m8.ts";
 export const manual =
   "https://cdn.shopify.com/s/files/1/0455/0485/6229/files/m8_operation_manual_v20260421.pdf?v=1776791699";
-export const changes =
-  "https://github.com/Dirtywave/M8Firmware/blob/main/changelog.txt";
+export { changes } from "./lessons/m8.ts";
 export const support = "https://dirtywave.com/pages/resources-downloads";
 export const pageLink = (page: number) => manual + "#page=" + (page + 7);
 export const views = [
@@ -36,6 +36,8 @@ export const views = [
 export type View = (typeof views)[number];
 export type Step = {
   cue?: string;
+  example?: string[];
+  pages?: number[];
   source?: string;
   title: string;
   view: View;
@@ -1224,6 +1226,7 @@ export const chapters: Chapter[] = [
       ),
     ],
   },
+  ...m8Studies,
 ];
 export const lessons = chapters.flatMap((chapter, group) =>
   chapter.lessons.map((lesson) => ({ ...lesson, group })),

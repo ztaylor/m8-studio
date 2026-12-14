@@ -1,3 +1,5 @@
+import { SketchPad, type DraftProps } from "./SketchPad";
+import { Music } from "./Music";
 import { useState } from "react";
 import {
   ArrowDown,
@@ -8,7 +10,6 @@ import {
   Maximize2,
   X,
   Map,
-  Cpu,
 } from "lucide-react";
 import { type Step, type View } from "./course";
 import { form, hex, pattern, note, volumes, sections } from "./song";
@@ -34,19 +35,24 @@ const arrows: Record<string, typeof ArrowUp> = {
 export function Keys({ value }: { value: string }) {
   return (
     <span className="keys">
-      {value.split(" ").map((k, i) => {
-        const Icon = arrows[k];
-        if (Icon)
-          return (
-            <kbd key={i} aria-label={k}>
-              <Icon size={18} strokeWidth={2.5} />
-            </kbd>
-          );
-        if (k in keyInfo) return <kbd key={i}>{k}</kbd>;
-        return (
-          <span key={i}>{k === ">" ? <ChevronRight size={15} /> : k}</span>
-        );
-      })}
+      {value.split(" · ").map((gesture, index) => (
+        <span className="m8-gesture" key={index}>
+          {index > 0 && <span aria-hidden="true">·</span>}
+          {gesture.split(" ").map((k, i) => {
+            const Icon = arrows[k];
+            if (Icon)
+              return (
+                <kbd key={i} aria-label={k}>
+                  <Icon size={18} strokeWidth={2.5} />
+                </kbd>
+              );
+            if (k in keyInfo || k === "TOUCH") return <kbd key={i}>{k}</kbd>;
+            return (
+              <span key={i}>{k === ">" ? <ChevronRight size={15} /> : k}</span>
+            );
+          })}
+        </span>
+      ))}
     </span>
   );
 }
@@ -399,7 +405,7 @@ function screenRows(view: View, focus: string, track: number) {
 function Screen({ step, track }: { step: Step; track: number }) {
   const { view, focus } = step;
   if (focus === "register" || focus === "fill") track = 5;
-  const song = view === "Song" || view === "Live";
+  const song = !step.example && (view === "Song" || view === "Live");
   const intro = song && !focus;
   const cursor =
     focus === "clone" ? [4, 5] : focus === "return" ? [4, 0] : [0, track];
@@ -425,8 +431,9 @@ function Screen({ step, track }: { step: Step; track: number }) {
             ? [["00", "01"]]
             : [["00"]];
   const id = hex(track === 5 ? 6 : track);
-  const label =
-    view === "Phrase" || view === "Instrument"
+  const label = step.example
+    ? view
+    : view === "Phrase" || view === "Instrument"
       ? view +
         " " +
         (focus === "major"
@@ -452,6 +459,9 @@ function Screen({ step, track }: { step: Step; track: number }) {
       className="screen"
       role="img"
       aria-label={label + " diagram"}
+      aria-description={step.example
+        ?.map((s) => s.replace(/^\*/, "Selected "))
+        .join(", ")}
     >
       <rect width="300" height="204" fill="#060811" />
       <polyline
@@ -476,7 +486,7 @@ function Screen({ step, track }: { step: Step; track: number }) {
           {label.toUpperCase()}
         </text>
         <text x="241" y="30" fill={white}>
-          T▸{intro ? "120" : "100"}
+          {step.example ? "M8" : intro ? "T▸120" : "T▸100"}
         </text>
         <path stroke={white} d="M279 22h14v7h-14z M295 24v3" />
         <path stroke={green} strokeWidth="4" d="M281 25.5h10" />
@@ -533,7 +543,7 @@ function Screen({ step, track }: { step: Step; track: number }) {
             ))}
           </>
         )}
-        {view === "Phrase" && (
+        {!step.example && view === "Phrase" && (
           <>
             <text x="7" y="45" fill={cyan} xmlSpace="preserve">
               {" "}
@@ -594,7 +604,32 @@ function Screen({ step, track }: { step: Step; track: number }) {
             })}
           </>
         )}
-        {!song &&
+        {step.example?.map((line, i) => {
+          const highlighted = line.startsWith("*");
+          return (
+            <g key={i} transform={"translate(7 " + (51 + i * 15) + ")"}>
+              {highlighted && (
+                <rect
+                  x="-2"
+                  y="-11.5"
+                  width="289"
+                  height="14"
+                  rx="2"
+                  fill="#4a1a37"
+                />
+              )}
+              <text
+                xmlSpace="preserve"
+                fontSize="13"
+                fill={highlighted ? pink : i === 0 ? cyan : white}
+              >
+                {highlighted ? line.slice(1) : line}
+              </text>
+            </g>
+          );
+        })}
+        {!step.example &&
+          !song &&
           view !== "Phrase" &&
           rows.map((row, i) => {
             const active = focus && row.includes(focus);
@@ -610,35 +645,37 @@ function Screen({ step, track }: { step: Step; track: number }) {
               </text>
             );
           })}
-        <g transform="translate(246 53)">
-          {Array.from({ length: 8 }, (_, i) => (
-            <text key={i} y={10 * i} fill={i === track ? pink : dim}>
-              {i + 1}{" "}
-              {intro
-                ? ["C-2", "C-4", "---", "A-2", "A-3", "---", "---", "---"][i]
-                : "---"}
+        {!step.example && (
+          <g transform="translate(246 53)">
+            {Array.from({ length: 8 }, (_, i) => (
+              <text key={i} y={10 * i} fill={i === track ? pink : dim}>
+                {i + 1}{" "}
+                {intro
+                  ? ["C-2", "C-4", "---", "A-2", "A-3", "---", "---", "---"][i]
+                  : "---"}
+              </text>
+            ))}
+            {Array.from({ length: 12 }, (_, i) => (
+              <rect
+                key={i}
+                x={i * 3.65}
+                y={83}
+                width="2.8"
+                height={i % 3 ? 11 : 7}
+                fill={i === 0 ? pink : dim}
+              />
+            ))}
+            <text y="114" fill={dim}>
+              P
             </text>
-          ))}
-          {Array.from({ length: 12 }, (_, i) => (
-            <rect
-              key={i}
-              x={i * 3.65}
-              y={83}
-              width="2.8"
-              height={i % 3 ? 11 : 7}
-              fill={i === 0 ? pink : dim}
-            />
-          ))}
-          <text y="114" fill={dim}>
-            P
-          </text>
-          <text y="124" fill={cyan}>
-            SCPI T
-          </text>
-          <text y="134" fill={dim}>
-            V
-          </text>
-        </g>
+            <text y="124" fill={cyan}>
+              SCPI T
+            </text>
+            <text y="134" fill={dim}>
+              V
+            </text>
+          </g>
+        )}
       </g>
     </svg>
   );
@@ -753,18 +790,30 @@ const positions: Record<string, number[]> = {
   SHIFT: [28, 83],
   PLAY: [48, 83],
 };
+export type M8Panel = "M8" | "Sketch" | "A minor";
 export function Device({
   step,
   track = 0,
   expanded = false,
   zoom,
-}: {
+  draft,
+  saveDraft,
+  player,
+  cursor,
+  startPanel = "M8",
+}: DraftProps & {
+  startPanel?: M8Panel;
   step: Step;
   track?: number;
   expanded?: boolean;
-  zoom: () => void;
+  zoom: (panel: M8Panel) => void;
 }) {
   const [selected, select] = useState("");
+  const [panel, setPanel] = useState(startPanel);
+  const [phase, setPhase] = useState(-1);
+  const groups = step.cue?.split("|") ?? [];
+  const highlighted = phase < 0 ? step.keys : groups[phase];
+  const instrument = panel === "M8";
   const [map, setMap] = useState(false);
   const showMap = step.view === "Map" || map;
   return (
@@ -773,11 +822,24 @@ export function Device({
       aria-label="Device guide"
     >
       <div className="device-head">
-        <span>
-          <Cpu size={17} /> M8 Model:02
-        </span>
+        <div className="desk-tabs m8-tabs">
+          {(["M8", "Sketch", "A minor"] as const).map((tab) => (
+            <button
+              key={tab}
+              aria-pressed={panel === tab}
+              onClick={() => {
+                player.stop();
+                setMap(false);
+                select("");
+                setPanel(tab);
+              }}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
         <div>
-          {step.view !== "Map" && (
+          {instrument && step.view !== "Map" && (
             <button
               className={"icon-btn " + (map ? "accent" : "")}
               title={map ? "Show step" : "View map"}
@@ -792,7 +854,7 @@ export function Device({
           )}
           <button
             className="icon-btn"
-            onClick={zoom}
+            onClick={() => zoom(panel)}
             title={expanded ? "Close" : "Enlarge diagram"}
             aria-label={expanded ? "Close" : "Enlarge diagram"}
           >
@@ -800,13 +862,21 @@ export function Device({
           </button>
         </div>
       </div>
-      <div className="device-stage">
-        {showMap ? (
+      <div className={"device-stage" + (instrument ? "" : " draft-stage")}>
+        {panel === "Sketch" ? (
+          <SketchPad {...{ draft, saveDraft, player, cursor }} />
+        ) : panel === "A minor" ? (
+          <Music id="m8" tempo={draft.tempo} player={player} />
+        ) : showMap ? (
           <ViewMap view={step.view} />
         ) : step.view === "Arrangement" ? (
           <Arrangement />
         ) : (
-          <div className="hardware">
+          <div
+            className={
+              "hardware" + (highlighted.includes("TOUCH") ? " touch-hint" : "")
+            }
+          >
             <Screen step={step} track={track} />
             <span className="mic" />
             <span className="m8-mark">
@@ -822,10 +892,11 @@ export function Device({
                   key={key}
                   className={
                     "hw-key " +
-                    (step.keys.includes(key) ? "lit " : "") +
+                    (highlighted.split(" ").includes(key) ? "lit " : "") +
                     (selected === key ? "pressed" : "")
                   }
                   style={{ left: x + "%", top: y + "%" }}
+                  data-key={key}
                   aria-label={"Explain " + key}
                   aria-pressed={selected === key}
                   onClick={() => select(key === selected ? "" : key)}
@@ -837,6 +908,31 @@ export function Device({
           </div>
         )}
       </div>
+      {instrument && !showMap && groups.length > 1 && (
+        <div className="cue-strip m8-cues" aria-label="Highlight a gesture">
+          <button
+            aria-pressed={phase === -1}
+            onClick={() => {
+              select("");
+              setPhase(-1);
+            }}
+          >
+            All
+          </button>
+          {groups.map((g, i) => (
+            <button
+              key={i}
+              aria-pressed={phase === i}
+              onClick={() => {
+                select("");
+                setPhase(phase === i ? -1 : i);
+              }}
+            >
+              {g}
+            </button>
+          ))}
+        </div>
+      )}
       {selected && (
         <button className="key-help" onClick={() => select("")}>
           <b>{selected}</b> {keyInfo[selected]}

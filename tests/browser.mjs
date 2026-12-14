@@ -1,7 +1,8 @@
 import { gestures } from "../src/hardware.ts";
 import { catalog } from "../src/library.ts";
 import { chromium, expect } from "@playwright/test";
-import { lessons } from "../src/course.ts";
+import { lessons, pageLink } from "../src/course.ts";
+import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 const browser = await chromium.launch();
 const errors = [];
@@ -70,6 +71,49 @@ try {
   await click("Chain");
   await expect(page.locator(".map-explain")).toContainText("16 phrases");
   await click("Show step");
+  await click("Sketch");
+  await page.getByLabel("Sketch title").fill("After the Rain");
+  await page.getByLabel("Sketch tempo").fill("96");
+  await page.getByLabel("Sketch groove").selectOption("1");
+  await expect(page.locator(".tick-ruler span")).toHaveText([
+    "7",
+    "5",
+    "7",
+    "5",
+  ]);
+  await click("Insert A-4");
+  await click("Draft row B");
+  await click("Insert E-5");
+  await click("Copy A to B");
+  await page.getByLabel("Sketch chord").selectOption("5");
+  await click("Insert F-5");
+  await expect(page.locator(".sketch")).toContainText("TSP FC");
+  await page.locator(".sketch-bars button").nth(2).click();
+  await click("Hear bar");
+  await page.waitForFunction(() => window.sounding?.());
+  await page.locator(".sketch-bars button").first().click();
+  await click("Loop 4 bars");
+  await page.waitForFunction(() => window.sounding?.());
+  await click("Section A");
+  await expect(button("Draft row B")).toContainText("E-5");
+  await click("Solo lead");
+  await click("Stop");
+  await click("Solo lead");
+  const download = page.waitForEvent("download");
+  await click("Row sheet");
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("After the Rain.txt");
+  expect(await readFile(await file.path(), "utf8")).toMatch(
+    /96 BPM.*07 \/ 05.*Section A.*0 A-4.*B E-5.*Section B.*TSP FC.*B F-5/s,
+  );
+  await click("A minor");
+  await click("Up one semitone");
+  await expect(page.locator(".music-lab")).toContainText("+1 st");
+  await click("Down one semitone");
+  await click("Push ahead");
+  await expect(page.locator(".tune-slots")).toContainText("Row 6");
+  await click("M8");
+
   await click("Bookmark lesson");
   await click("Lesson notes");
   await page.getByRole("textbox").fill("Try 90 bpm");
@@ -79,6 +123,11 @@ try {
   await expect(page.locator("article h2")).toHaveText(
     lessons[0].steps[1].title,
   );
+  await click("Sketch");
+  await expect(page.getByLabel("Sketch title")).toHaveValue("After the Rain");
+  await click("Section B");
+  await expect(button("Draft row B")).toContainText("F-5");
+  await click("M8");
   await click("Notebook");
   await expect(page.getByRole("textbox")).toHaveValue("Try 90 bpm");
   await click("Learn");
@@ -98,6 +147,41 @@ try {
         () => document.documentElement.scrollWidth > innerWidth,
       );
       expect(overflow, step.title).toEqual(false);
+      if (step.example) {
+        const lit = () =>
+          page
+            .locator(".study .hw-key.lit")
+            .evaluateAll((keys) => keys.map((k) => k.dataset.key).sort());
+        const expected = (k) =>
+          [
+            ...new Set(
+              k
+                .split(" ")
+                .filter((x) => /^(SHIFT|OPTION|PLAY|EDIT|↑|↓|←|→)$/.test(x)),
+            ),
+          ].sort();
+        expect(await lit(), step.title).toEqual(expected(step.keys));
+        expect(
+          await page
+            .locator(".citations a")
+            .evaluateAll((links) => links.map((v) => v.getAttribute("href"))),
+        ).toEqual([
+          ...(step.source ? [step.source] : []),
+          ...step.pages.map(pageLink),
+        ]);
+        if (step.keys.includes("TOUCH"))
+          await expect(page.locator(".touch-hint")).toBeVisible();
+        if (step.title === "Find the second hit") {
+          await page.locator(".m8-cues button").nth(1).click();
+          expect(await lit()).toEqual(["SHIFT", "↑"]);
+        }
+        if (step.title === "Set a small brief") {
+          await expect(page.locator(".banner")).toContainText("After the Rain");
+          await click("Preview sketch");
+          await page.waitForFunction(() => window.sounding?.());
+          await click("Stop preview");
+        }
+      }
       if (step.view === "Harmony" && step.focus === "shared") {
         await page.locator(".chords button").nth(3).click();
         await expect(page.locator(".role")).toContainText("outside");
@@ -142,6 +226,14 @@ try {
   await click("Push ahead");
   await page.waitForFunction(() => window.sounding?.());
   await click("Reference");
+  await click("Lessons");
+  await page
+    .getByLabel("Filter by chapter")
+    .selectOption({ label: "Sample your world" });
+  await page.locator(".filter input").fill("lazy chop");
+  await page.locator(".control-guide button").first().click();
+  await expect(page.locator("article h2")).toHaveText("Tap cuts in time");
+  await click("Reference");
   await click("FX commands");
   await page.locator(".filter input").fill("ARP");
   await expect(page.locator(".entry").first()).toContainText("37");
@@ -156,6 +248,20 @@ try {
   await page.waitForFunction(() => window.sounding?.());
   await click("Stop");
   await page.setViewportSize({ width: 390, height: 844 });
+  await click("Sketch");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  await click("Section A");
+  await expect(button("Draft row B")).toContainText("E-5");
+  page.once("dialog", (d) => d.dismiss());
+  await click("New sketch");
+  await expect(button("Section B")).toBeVisible();
+  page.once("dialog", (d) => d.accept());
+  await click("New sketch");
+  await expect(button("Copy A to B")).toBeVisible();
+  await expect(button("Draft row B")).not.toContainText("E-5");
+  await click("M8");
   await click("Course outline");
   await expect(page.locator("aside")).toBeVisible();
   await click("Close navigation");

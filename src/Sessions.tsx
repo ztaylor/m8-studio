@@ -123,6 +123,25 @@ export function Index({
   c: Course;
   open: (n: number, i?: number) => void;
 }) {
+  return (
+    <div className="subpage">
+      <div className="eyebrow">{c.name}</div>
+      <h1>Control guide</h1>
+      <details className="guide-details">
+        <summary>Manual, firmware & notation</summary>
+        <Guides c={c} />
+      </details>
+      <StepIndex c={c} open={open} />
+    </div>
+  );
+}
+export function StepIndex({
+  c,
+  open,
+}: {
+  c: Course;
+  open: (n: number, i?: number) => void;
+}) {
   const [q, set] = useState("");
   const [chapter, filter] = useState(-1);
   const hits = c.lessons
@@ -139,6 +158,8 @@ export function Index({
             l.title,
             l.goal,
             s.keys,
+            s.view,
+            s.example?.join(" "),
             s.body,
             s.tip,
             s.title,
@@ -149,13 +170,7 @@ export function Index({
         ),
     );
   return (
-    <div className="subpage">
-      <div className="eyebrow">{c.name}</div>
-      <h1>Control guide</h1>
-      <details className="guide-details">
-        <summary>Manual, firmware & notation</summary>
-        <Guides c={c} />
-      </details>
+    <>
       <label className="filter">
         <Search size={17} />
         <input
@@ -195,7 +210,7 @@ export function Index({
         ))}
         {!hits.length && <p>Try another control, or search for “bass”.</p>}
       </div>
-    </div>
+    </>
   );
 }
 const caption: Record<string, string> = {
