@@ -1,3 +1,4 @@
+import { Music } from "./Music";
 import { padVoicing } from "./song";
 import { Controls } from "./Controls";
 import { useState, useEffect } from "react";
@@ -88,9 +89,11 @@ export function Guides({ c }: { c: Course }) {
   return (
     <div className="sources">
       <p>
-        Follow {c.name} on the hardware. The diagrams show musical timing and
-        control assignments. Browser previews use synthesized examples. The
-        sound of presets, samples and performance effects will vary.
+        Follow {c.name} on the hardware. Choose a gesture under Hardware to
+        isolate its controls. Tap a key or knob for help. Displays are
+        illustrative. The middle tab shows the song example. Open A minor to try
+        notes, chords and rhythms. Browser previews use synthesized examples.
+        The sound of presets, samples and performance effects will vary.
       </p>
       <p>
         <a href={c.guide} target="_blank" rel="noreferrer">
@@ -107,6 +110,8 @@ export function Guides({ c }: { c: Course }) {
       <p>
         In the steps, + means hold together, → means do in order. Steps count
         from 1. Each group of four steps makes a beat at the default 1/16 rate.
+        The music exercises are listening suggestions. The manual link covers
+        the hardware used to play them.
       </p>
     </div>
   );
@@ -119,15 +124,25 @@ export function Index({
   open: (n: number, i?: number) => void;
 }) {
   const [q, set] = useState("");
+  const [chapter, filter] = useState(-1);
   const hits = c.lessons
     .flatMap((l, n) => l.steps.map((s, i) => ({ s, l, n, i })))
+    .filter(({ l }) => chapter < 0 || l.group === chapter)
     .filter(({ l, s }) =>
       q
         .trim()
         .toLowerCase()
         .split(/\s+/)
         .every((w) =>
-          [l.title, s.keys, s.body, s.tip, s.title]
+          [
+            c.chapters[l.group].title,
+            l.title,
+            l.goal,
+            s.keys,
+            s.body,
+            s.tip,
+            s.title,
+          ]
             .join(" ")
             .toLowerCase()
             .includes(w),
@@ -150,6 +165,23 @@ export function Index({
           placeholder="Find a control or technique…"
         />
       </label>
+      <div className="topic-picker">
+        <select
+          value={chapter}
+          aria-label="Filter by chapter"
+          onChange={(e) => filter(Number(e.target.value))}
+        >
+          <option value={-1}>All chapters</option>
+          {c.chapters.map((group, index) => (
+            <option value={index} key={index}>
+              {group.title}
+            </option>
+          ))}
+        </select>
+        <small>
+          {hits.length} {hits.length === 1 ? "step" : "steps"}
+        </small>
+      </div>
       <div className="control-guide">
         {hits.map(({ l, s, n, i }) => (
           <button key={n + "-" + i} onClick={() => open(n, i)}>
@@ -179,6 +211,7 @@ const caption: Record<string, string> = {
   kit: "Pad assignments",
   stabs: "Chord rhythm",
 };
+const cutOrder = [1, 1, 2, 3, 4];
 const counter = (i: number) =>
   "1." + (Math.floor(i / 4) + 1) + "." + ((i % 4) + 1);
 const laneColor = (c: Course, i: number) =>
@@ -186,10 +219,26 @@ const laneColor = (c: Course, i: number) =>
     ? ["#72bbff", "#e6bb79", "#bdcadf", "#ff8952"][i]
     : colors[[0, 3, 4, 5][i]];
 const blank = () => Array(16).fill(0);
-function audition(player: Player, tr: number, n: number) {
+function audition(
+  player: Player,
+  tr: number,
+  n: number,
+  c?: Course,
+  offset = 0,
+) {
   const grid = refNotes.map(blank);
-  grid[tr][0] = n;
-  player.play("ear", { grid, muted: [], swing: 0, tempo: 115 });
+  grid[tr][offset] = n;
+  player.play(
+    "ear",
+    {
+      ...(c ? score(c) : {}),
+      grid,
+      muted: [],
+      swing: 0,
+      tempo: c?.tempo ?? 115,
+    },
+    offset,
+  );
 }
 function PianoKeys({
   player,
@@ -243,18 +292,21 @@ function Transport({
     </button>
   );
 }
+export type PanelView = "hardware" | "minor" | "score";
 export function SessionPanel({
   c,
   step,
   player,
   zoom,
   expanded,
+  startMusic,
 }: {
   c: Course;
   step: Step;
   player: Player;
-  zoom: () => void;
+  zoom: (music: PanelView) => void;
   expanded?: boolean;
+  startMusic?: PanelView;
 }) {
   const f = step.focus;
   const [solo, setSolo] = useState(-1),
@@ -277,7 +329,13 @@ export function SessionPanel({
               ? [4]
               : [];
 
-  const [controls, showControls] = useState(false);
+  const [display, setDisplay] = useState(startMusic ?? "hardware");
+  const controls = display === "hardware";
+  const guide = display === "minor";
+  function change(view: PanelView) {
+    player.stop();
+    setDisplay(view);
+  }
   const mix = score(c);
   const live = player.mode === "lesson",
     running = live || player.mode === "song" || player.mode === "chords";
@@ -316,28 +374,41 @@ export function SessionPanel({
     <section className={"desk " + (expanded ? "big" : "")}>
       <div className="desk-top">
         <div className="desk-tabs">
-          <button aria-pressed={!controls} onClick={() => showControls(false)}>
-            {caption[f]}
+          <button aria-pressed={controls} onClick={() => change("hardware")}>
+            Hardware
           </button>
-          <button aria-pressed={controls} onClick={() => showControls(true)}>
-            Controls
+          <button
+            aria-pressed={display === "score"}
+            onClick={() => change("score")}
+          >
+            {f === "loop" && c.id !== "field" ? "Layer mixer" : caption[f]}
+          </button>
+          <button aria-pressed={guide} onClick={() => change("minor")}>
+            A minor
           </button>
         </div>
         <button
           className="icon-btn"
           aria-label={expanded ? "Close" : "Enlarge diagram"}
-          onClick={zoom}
+          onClick={() => zoom(display)}
         >
           {expanded ? <X size={17} /> : <Maximize2 size={17} />}
         </button>
       </div>
-      <div className="desk-display">
+      <div className={"desk-display" + (controls ? " hardware-display" : "")}>
         <div className="readout">
-          <b>{c.name}</b>
+          <b>{controls || guide ? c.name : c.song + " · example"}</b>
           <span>{c.tempo} BPM</span>
         </div>
-        {controls ? (
-          <Controls id={c.id} keys={step.keys} />
+        {guide ? (
+          <Music id={c.id} player={player} tempo={c.tempo} />
+        ) : controls ? (
+          <Controls
+            id={c.id as Exclude<typeof c.id, "m8">}
+            title={step.title}
+            cue={step.cue!}
+            tempo={c.tempo}
+          />
         ) : lanes ? (
           <>
             <div className="lane-grid">
@@ -402,13 +473,23 @@ export function SessionPanel({
                   <small>
                     {c.id === "xy" ? "Step " + (1 + i * 4) : "Bar " + (i + 1)}
                   </small>
-                  <strong>{palette[v].name}</strong>
+                  <strong>
+                    {c.id === "ko" && v === 0 ? "Am7" : palette[v].name}
+                  </strong>
                   {padVoicing(palette[v], c.id).tones.join(" ")}
                 </button>
               ))}
             </div>
-            <PianoKeys key={column} player={player} tones={chord.tones} />
-            <p>Tap a chord or try a white key</p>
+            <PianoKeys
+              key={column}
+              player={player}
+              tones={padVoicing(chord, c.id).tones}
+            />
+            <p>
+              {c.id === "ko"
+                ? "C · E · G above a low A. Tap a bar to hear both."
+                : "Tap a chord or try a white key"}
+            </p>
           </>
         ) : kit || f === "pads" ? (
           <div className="pads-wrap">
@@ -425,7 +506,7 @@ export function SessionPanel({
                       key={v}
                       disabled={hit < 0}
                       style={{ background: colors[hit] }}
-                      onClick={() => audition(player, hit, refNotes[hit])}
+                      onClick={() => audition(player, hit, refNotes[hit], c)}
                     >
                       {v}
                     </button>
@@ -472,10 +553,16 @@ export function SessionPanel({
                       style={{ background: v ? colors[i] : undefined }}
                       onClick={() => {
                         locate(j);
-                        if (v) audition(player, i, v);
+                        if (v) audition(player, i, v, c, j);
                       }}
                     >
-                      {v && i === 5 ? letter(v) : ""}
+                      {v && i === 5
+                        ? c.id === "ko"
+                          ? cutOrder[
+                              c.grid[i].slice(0, j).filter(Boolean).length
+                            ]
+                          : letter(v)
+                        : ""}
                     </button>
                   ))}
                 </div>
@@ -500,41 +587,47 @@ export function SessionPanel({
                       .map((v) => palette[v].tones[0])
                       .join("   ·   ")
                   : f === "lead"
-                    ? c.grid[5].filter(Boolean).map(letter).join("   ·   ")
-                    : "A  C  E"}
+                    ? c.id === "ko"
+                      ? "Cut · cut · that · beat · up"
+                      : c.grid[5].filter(Boolean).map(letter).join("   ·   ")
+                    : c.id === "ko"
+                      ? "C · E · G over A = Am7"
+                      : "A  C  E"}
               </div>
             )}
           </>
         )}
       </div>
-      <div className="desk-bottom">
-        <Transport
-          active={form ? player.mode === "song" : live}
-          click={form ? () => player.play("song", mix) : loop}
-          label={
-            form
-              ? "Hear arrangement"
-              : notes
-                ? "Hear changes"
-                : lanes
-                  ? "Play layers"
-                  : f === "pads"
-                    ? "Hear cuts"
-                    : kit
-                      ? "Hear beat"
-                      : "Hear part"
-          }
-        />
-        <span>
-          {form
-            ? "Bars " + (scene * 4 + 1) + "–" + (scene * 4 + 4)
-            : solo >= 0
-              ? c.layers[solo][0]
-              : notes
-                ? padVoicing(chord, c.id).tones.join(" · ")
-                : "4-bar loop"}
-        </span>
-      </div>
+      {!guide && (
+        <div className="desk-bottom">
+          <Transport
+            active={form ? player.mode === "song" : live}
+            click={form ? () => player.play("song", mix) : loop}
+            label={
+              form
+                ? "Hear arrangement"
+                : notes
+                  ? "Hear changes"
+                  : lanes
+                    ? "Play layers"
+                    : f === "pads"
+                      ? "Hear cuts"
+                      : kit
+                        ? "Hear beat"
+                        : "Hear part"
+            }
+          />
+          <span>
+            {form
+              ? "Bars " + (scene * 4 + 1) + "–" + (scene * 4 + 4)
+              : solo >= 0
+                ? c.layers[solo][0]
+                : notes
+                  ? padVoicing(chord, c.id).tones.join(" · ")
+                  : c.song + " · loop"}
+          </span>
+        </div>
+      )}
     </section>
   );
 }
@@ -684,7 +777,7 @@ export function Workshop({
               >
                 {palette.map((p, k) => (
                   <option value={k} key={k}>
-                    {p.name}
+                    {c.id === "ko" && p.name === "Am" ? "Am7" : p.name}
                   </option>
                 ))}
               </select>
@@ -696,19 +789,22 @@ export function Workshop({
           player={player}
           selected={pitch}
           choose={pick}
-          tones={palette[chords[bar]].tones}
+          tones={padVoicing(palette[chords[bar]], c.id).tones}
         />
         <p>
-          Mint keys fit the {palette[chords[bar]].name} chord. Try landing on
-          one, then approach it from a neighboring key. Auditioning a key pauses
-          the loop.
+          Mint keys fit the{" "}
+          {c.id === "ko" && chords[bar] === 0
+            ? "Am7"
+            : palette[chords[bar]].name}{" "}
+          chord. Try landing on one, then approach it from a neighboring key.
+          Auditioning a key pauses the loop.
         </p>
         <p>
           {c.id === "field"
             ? "Play the rhythm by hand on tape. The three drum rows share T3. Try voicing one note an octave lower for a smoother change."
             : c.id === "xy"
               ? "Use normal scale for drums, bass and pluck. On track 7 at 4× step duration, place the four chord shapes on 1, 5, 9 and 13."
-              : "Each block of four steps is a beat. Step 7 reads 1.2.3. To play different chords per bar, extend B and C to four bars. The Chops row stands in for your samples."}
+              : "Each block of four steps is a beat. Step 7 reads 1.2.3. To play different chords per bar, extend B and C to four bars. Am uses C E G above the bass for Am7. The Chops row stands in for your samples."}
         </p>
       </div>
     </div>

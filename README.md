@@ -4,32 +4,46 @@
 
 **[Open Pocket Tracks](https://ztaylor.github.io/pocket-tracks/)** · [Download the offline HTML](https://github.com/ztaylor/pocket-tracks/releases/latest/download/Pocket-Tracks.html) · [Report a lesson correction](https://github.com/ztaylor/pocket-tracks/issues/new?template=correction.yml)
 
-[![Pocket Tracks showing the OP-1 field course and the four layers of Slow Bloom](docs/preview.png)](https://ztaylor.github.io/pocket-tracks/#field)
+[![Pocket Tracks showing the OP-1 field controls for starting a new tape](docs/preview.png)](https://ztaylor.github.io/pocket-tracks/#field)
 
 ## Choose your instrument
 
 | Course | Song | What you'll do |
 | --- | --- | --- |
 | [Dirtywave M8 Model:02](https://ztaylor.github.io/pocket-tracks/#m8) · 32 lessons | **Night Drive** · Synthwave · 100 BPM | Build phrases and chains, write a hook in A minor and render a stereo WAV. |
-| [OP-1 field](https://ztaylor.github.io/pocket-tracks/#field) · 13 lessons | **Slow Bloom** · Shoegaze · 78 BPM | Voice C major chords with tiny finger movements, overdub four stereo tracks and play the mixer like an instrument. |
-| [OP-XY](https://ztaylor.github.io/pocket-tracks/#xy) · 14 lessons | **Polar Drift** · Electro · 124 BPM | Fit a four-bar pad over a one-bar beat, give one note a different filter setting and chain scenes into a song. |
-| [EP-133 K.O. II](https://ztaylor.github.io/pocket-tracks/#ko) · 14 lessons | **Sun Cut** · Boom bap · 88 BPM | Record four syllables, cut them across pads and build a swinging beat from five scenes. |
+| [OP-1 field](https://ztaylor.github.io/pocket-tracks/#field) · 50 lessons | **Slow Bloom** · Shoegaze · 78 BPM | Connect Am–F–C–Em with tiny finger movements, overdub four stereo tracks and play the mixer like an instrument. |
+| [OP-XY](https://ztaylor.github.io/pocket-tracks/#xy) · 56 lessons | **Polar Drift** · Electro · 124 BPM | Fit a four-bar pad over a one-bar beat, give one note a different filter setting and chain scenes into a song. |
+| [EP-133 K.O. II](https://ztaylor.github.io/pocket-tracks/#ko) · 48 lessons | **Sun Cut** · East Coast boom bap · 88 BPM | Build an original DJ Premier–inspired beat with a dry snare, chopped piano, a bass that turns C into Am7 and a vocal hook made from your own words. |
 
 The trainer runs in a desktop browser. No account, installation, sample pack or hardware connection is required to listen and experiment. Bring your instrument to play along. The OP-XY and K.O. II courses finish by recording USB audio into a separate recording app. The M8 and OP-1 field can capture the finished song on the device.
 
 ## Your first session
 
 1. **Pick a song.** Use the instrument button in the top bar to switch courses. Press **Preview song** and listen for the first big change. What entered or dropped out?
-2. **Play along.** Save your work on the instrument first. In **Learn**, take one step at a time. On the M8, click a highlighted key for help. In the other courses, open **Controls** to see what a button does, then switch back to the musical diagram.
+2. **Play along.** Save your work on the instrument first. In **Learn**, take one step at a time. Tap a highlighted control for help. On the Teenage Engineering instruments, select a gesture below **Hardware** to see just that part of the move. Enlarge the diagram for a closer look.
 3. **Make it yours.** In **Playground**, change one note or mute one part. Play the change on your hardware. Keep a note about the version you liked in **Notebook**. **Reference** helps you find a shortcut or get back to a technique.
 
 ### Try this by ear
 
-In [Slow Bloom](https://ztaylor.github.io/pocket-tracks/#field), open **Build the wash → Move as little as possible**. Play C E G, then B E G. Two notes stay still while the bass moves from C to E. Now try A C E and A C F. The sound opens up even though only one finger moves.
+Open **A minor** beside a Teenage Engineering diagram or in the M8 **Playground**. Pick Am and play **A C E C** with **Melody**, then **Together**. Switch to F and listen for the way E pulls against it. Pick the third slot and change E to F. Choose **Push ahead** to hear how the same four notes feel when the middle two arrive early. Use **+** twice to transpose the pitched parts together and tap the number to get back to A minor.
+
+In [Sun Cut](https://ztaylor.github.io/pocket-tracks/#ko), choose **Layer mixer**, start playback and solo C. Now bring the other groups back. The piano plays C E G, but the A in the bass makes the combined chord Am7. Listen to how the voice lands around the snare. The browser synthesizes short sounds to mark the cuts. You record the actual words on the K.O. II.
+
+In [Slow Bloom](https://ztaylor.github.io/pocket-tracks/#field), open **Build the wash → Move as little as possible**. Play A C E and A C F. The sound opens up even though only one finger moves. Now play C E G, then B E G. Two notes stay still while the bass moves from C to E.
 
 On the [M8](https://ztaylor.github.io/pocket-tracks/#m8), open **Playground → Melody & chords**. Select row **4** and keep its note on **C**. Play **Am**, **F** and **C** in turn. That one note belongs to all three chords. Now choose **G** and move the C down to **B**. Listen for the tension easing.
 
 In **Chord builder**, try **Am → Dm → F → Em**. Sing A over the first three chords and step down to G on the last. The builder gives you the phrase and transpose values for the bass and pad you make in the course. The **Pattern editor** lets you mute parts, move notes and compare straight and swung timing.
+
+## Inside the Teenage Engineering courses
+
+Each course has eleven chapters. The first four take one song from a blank project to a stereo recording. Then remix it, work through **A minor by ear**, and pick workshops that solve problems in your own music. Search **Reference** by chapter, technique or control to go straight to an exercise. The final three lessons ask you to make a new song with fewer prompts.
+
+| Instrument | Workshops | Finish on your own |
+| --- | --- | --- |
+| [OP-1 field](src/lessons/field.ts) · 150 steps | Splice, bounce and change tape speed. Shape a patch, play the seven sequencers, capture a sample, use movement and external input, and archive a mix with its individual tracks. | Cut a contrasting middle section into a new reel. Perform two endings and pick one at matched volume. |
+| [OP-XY](src/lessons/xy.ts) · 168 steps | Combine pattern lengths, locks and step components. Design instruments and sample kits, manage voices, route Brain and Tape, blend effects and connect other gear. | Set a rhythmic constraint, write an answer, audition two running orders and record the winner. |
+| [K.O. II](src/lessons/ko.ts) · 144 steps | Record, trim, stretch and chop your own sounds. Move one snare or a whole lane, write fader automation, shape a sidechain, resample and perform scene changes. | Write a second hook, leave space for a verse and deliver both a vocal cut and an instrumental. |
 
 ## Inside the M8 course
 
@@ -64,6 +78,8 @@ These are computer shortcuts. Use the illustrated key combinations on your hardw
 Download [Pocket-Tracks.html](https://github.com/ztaylor/pocket-tracks/releases/latest/download/Pocket-Tracks.html) and open the saved file in a desktop browser. The file includes all four courses, audio engine, fonts and artwork. Links to external documentation need internet access. GitHub's source ZIP is for development.
 
 Progress, notes, bookmarks, preferences, the edited pattern and the chord builder save in **local browser storage**. The app has no analytics or sync service. Use the same browser and address to resume. The website and downloaded file have separate storage, and some browsers restrict storage for local files. Clearing site data can erase your notes. Save your actual music on your instrument.
+
+**Returning from Pocket Tracks 2.0?** Your original lessons keep their positions. The added chapters increase the total, so your percentage may change. Slow Bloom and Sun Cut have new starting scores. Edited Playground patterns and chord selections stay in place. **Reset** replaces those edits with the current song. The four-note listening exercise stays with you while you work through the steps and clears when you switch instruments or reload.
 
 **Returning from M8 Studio?** The repository and Pages address have changed. Update your bookmark to [Pocket Tracks](https://ztaylor.github.io/pocket-tracks/). The hosted app still uses the original M8 storage keys on the same GitHub Pages origin. Open it in the same browser profile to pick up your M8 course. Each instrument has its own progress, notebook, pattern and harmony. Preview volume and text size are shared. Old offline copies may have separate browser storage.
 
@@ -103,7 +119,7 @@ pnpm test:browser
 
 The build type-checks the project and creates both a static site in `dist/` and the single-file `dist/Pocket-Tracks.html`. See [testing and releases](docs/verification.md) for hosted checks and the publishing workflow.
 
-To contribute, start with [the catalog](src/library.ts), [M8 lessons](src/course.ts), [field](src/field.ts), [XY](src/xy.ts), [K.O. II](src/ko.ts), [reference entries](src/reference.tsx), [score and chord data](src/song.ts) or the [audio engine](src/audio.ts). For hardware changes, include the manual page, firmware note or observation that supports your edit.
+To contribute, start with [the catalog](src/library.ts), [M8 lessons](src/course.ts), [field](src/field.ts), [XY](src/xy.ts), [K.O. II](src/ko.ts), [hardware controls](src/hardware.ts), [listening exercises](src/lessons/music.ts), [reference entries](src/reference.tsx), [score and chord data](src/song.ts) or the [audio engine](src/audio.ts). For hardware changes, include the manual page, firmware note or observation that supports your edit.
 
 ## License and credits
 

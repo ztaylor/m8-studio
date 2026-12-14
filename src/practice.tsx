@@ -1,3 +1,4 @@
+import { Music } from "./Music";
 import { useEffect, useState } from "react";
 import {
   ChevronDown,
@@ -143,8 +144,21 @@ export function Practice({
         >
           Chord builder
         </button>
+        <button
+          aria-selected={tab === 3}
+          onClick={() => {
+            player.stop();
+            setTab(3);
+          }}
+        >
+          A minor
+        </button>
       </div>
-      {tab === 2 ? (
+      {tab === 3 ? (
+        <div className="ear-page">
+          <Music id="m8" tempo={100} player={player} />
+        </div>
+      ) : tab === 2 ? (
         <div className="ear-page">
           <Chords player={player} chords={chords} setChords={setChords} />
           <section>

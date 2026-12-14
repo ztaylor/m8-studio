@@ -1,3 +1,4 @@
+import { MusicSession } from "./Music";
 import {
   createContext,
   useContext,
@@ -51,7 +52,13 @@ import "@fontsource/ibm-plex-mono/latin-600.css";
 import "@fontsource/orbitron/latin-900.css";
 import { usePlayer, type Player } from "./audio";
 import { pageLink } from "./course";
-import { catalog, type Course, prefix, score } from "./library";
+import {
+  catalog,
+  type Course,
+  prefix,
+  score,
+  isOriginalSketch,
+} from "./library";
 import {
   CourseList,
   SessionPanel,
@@ -261,7 +268,18 @@ function SearchPanel({
       l,
       id,
       n: l.steps.findIndex((s) =>
-        found([s.body, s.title, s.tip, s.keys, s.view].join(" ")),
+        found(
+          [
+            chapters[l.group].title,
+            l.title,
+            l.goal,
+            s.body,
+            s.title,
+            s.tip,
+            s.keys,
+            s.view,
+          ].join(" "),
+        ),
       ),
     }))
     .filter(({ l, n }) => n >= 0 || found(l.title + " " + l.goal));
@@ -333,8 +351,24 @@ function App() {
   const [notes, write] = useStored<Dict<string>>("notes", {});
   const [grid, setGrid] = useStored("pattern", pattern);
   const [chords, setChords] = useStored("progression", startingChords);
+  useEffect(() => {
+    if (c.id !== "field" && c.id !== "ko") return;
+    try {
+      const marker = prefix(c.id) + "sketch-2.1";
+      if (localStorage.getItem(marker)) return;
+      if (isOriginalSketch(c, grid, chords)) {
+        setGrid(c.grid);
+        setChords(c.progression);
+      }
+      localStorage.setItem(marker, "1");
+    } catch {
+      window.dispatchEvent(new Event("storage-failed"));
+    }
+  }, [c, grid, chords]);
   const [volume, setVolume] = useStored("volume", 0.55);
   const [large, setLarge] = useStored("largeType", false);
+  const [zoomMusic, setZoomMusic] =
+    useState<import("./Sessions").PanelView>("hardware");
   const [popup, show] = useState<Popup>(null);
   const [tab, setTab] = useState(0);
   const [page, setPage] = useState<Page>("Learn");
@@ -350,6 +384,7 @@ function App() {
   const lesson = lessons[current];
   const n = progress[current] || 0;
   const step = lesson.steps[n];
+  const source = step.source ?? lesson.link;
   const [unfolded, unfold] = useState<number[]>([lesson.group]);
   const percent = Math.round((100 * done.length) / lessons.length);
   const player = usePlayer(volume);
@@ -498,7 +533,7 @@ function App() {
       </div>
       <div className="outline">
         {chapters.map((chapter, i) => {
-          const Icon = icons[i],
+          const Icon = icons[i % icons.length],
             expanded = unfolded.includes(i);
           return (
             <div key={i} className={"chapter " + (expanded ? "open" : "")}>
@@ -507,7 +542,11 @@ function App() {
                 aria-expanded={expanded}
                 onClick={() => unfold(toggle(unfolded, i))}
               >
-                <Icon size={19} color={chapterColors[i]} strokeWidth={1.9} />
+                <Icon
+                  size={19}
+                  color={chapterColors[i % chapterColors.length]}
+                  strokeWidth={1.9}
+                />
                 {chapter.title}
                 {chapter.lessons.every((l) =>
                   done.some((id) => lessons[id].title === l.title),
@@ -758,14 +797,11 @@ function App() {
                 )}
                 <div className="citations">
                   <BookOpen size={14} /> Manual{" "}
-                  {lesson.link && (
-                    <a href={lesson.link} target="_blank" rel="noreferrer">
+                  {source && (
+                    <a href={source} target="_blank" rel="noreferrer">
                       {c.id === "field"
-                        ? "p. " + lesson.link.split("=")[1]
-                        : lesson.link
-                            .split("/")
-                            .pop()
-                            ?.replaceAll("-", " ")}{" "}
+                        ? "p. " + source.split("=")[1]
+                        : source.split("/").pop()?.replaceAll("-", " ")}{" "}
                       ↗
                     </a>
                   )}
@@ -792,7 +828,10 @@ function App() {
                   c={c}
                   step={step}
                   player={player}
-                  zoom={() => show("zoom")}
+                  zoom={(music) => {
+                    setZoomMusic(music);
+                    show("zoom");
+                  }}
                 />
               ) : step.view === "Harmony" ? (
                 <Harmony
@@ -913,6 +952,7 @@ function App() {
           ) : popup === "zoom" ? (
             te ? (
               <SessionPanel
+                startMusic={zoomMusic}
                 c={c}
                 step={step}
                 player={player}
@@ -1053,7 +1093,9 @@ function Library() {
   }, [course]);
   return (
     <Active.Provider value={course}>
-      <App key={course.id} />
+      <MusicSession key={course.id}>
+        <App />
+      </MusicSession>
     </Active.Provider>
   );
 }

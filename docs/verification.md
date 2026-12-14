@@ -14,7 +14,7 @@ pnpm exec playwright install chromium
 pnpm test:browser
 ```
 
-Unit tests cover the course structure, score, arrangement, rhythm and chord transpositions. Playwright opens the standalone file with networking disabled, checks the artwork and audio signal, visits each lesson and exercises notes, bookmarks, practice tools, search and mobile navigation. These checks cannot confirm the steps on hardware or match browser timbres to the device.
+Unit tests cover the course structure, score, arrangement, rhythm, chord transpositions, original Playground defaults and controls for every gesture. Playwright opens the standalone file with networking disabled, checks the artwork and audio signal, visits each lesson and exercises notes, bookmarks, practice tools, search and mobile navigation. For every Teenage Engineering step the suite compares the highlighted controls with the lesson data and checks the manual link. It also changes keys, chords and timing in the listening exercise. These checks cannot confirm the steps on hardware or match browser timbres to the device.
 
 For a hosted build, start `pnpm preview --host 127.0.0.1 --port 4173` in a separate terminal and run the browser suite against that URL.
 
@@ -26,6 +26,7 @@ TRAINER_URL=http://127.0.0.1:4173/ pnpm test:browser
 
 Before recommending a new lesson or firmware change, check the corresponding manual page and changelog. If you have a device, keep a backup of your current song and try the changed steps on a fresh project.
 
+- Compare the full diagram and each isolated gesture with the device. Check the numbered module, track, step and musical keys separately on OP-XY. On K.O. II check pad 1 against A and pads 2 and 3 against B and C before following numbered pitch examples.
 - Verify key order, track numbers and view names. Record your model and firmware.
 - Check that bass and chords land together and a cloned variation leaves the original intact.
 - Listen through the transition into the break and back. Check that all layers stay aligned.

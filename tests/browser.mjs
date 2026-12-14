@@ -1,3 +1,4 @@
+import { gestures } from "../src/hardware.ts";
 import { catalog } from "../src/library.ts";
 import { chromium, expect } from "@playwright/test";
 import { lessons } from "../src/course.ts";
@@ -137,6 +138,9 @@ try {
   await expect(page.locator(".builder")).toContainText("00 03 06");
   await click("With hook");
   await page.waitForFunction(() => window.sounding?.());
+  await click("A minor");
+  await click("Push ahead");
+  await page.waitForFunction(() => window.sounding?.());
   await click("Reference");
   await click("FX commands");
   await page.locator(".filter input").fill("ARP");
@@ -163,6 +167,13 @@ try {
     ).toBe(390);
   }
   await page.setViewportSize({ width: 1280, height: 800 });
+  await page.evaluate(() => {
+    localStorage.setItem("pocket-tracks:field:progression", "[2,4,0,5]");
+    localStorage.setItem(
+      "pocket-tracks:field:notes",
+      JSON.stringify({ 0: "Keep this take" }),
+    );
+  });
   for (const c of catalog.slice(1)) {
     await click("Choose instrument");
     await click(c.name);
@@ -172,9 +183,37 @@ try {
     await click("Preview song");
     await page.waitForFunction(() => window.sounding?.());
     await click("Stop preview");
-    await click("Controls");
-    await page.locator(".control-map button").first().click();
+    await page.locator(".te-key.lit").first().click();
+    await expect(page.locator(".te-key.picked")).toHaveCount(1);
+    await page.locator(".cue-strip button").last().click();
+    const lit = () =>
+      page
+        .locator(".desk .control-map [data-control].lit")
+        .evaluateAll((els) => els.map((el) => el.dataset.control).sort());
+    expect(await lit()).toEqual(
+      [...new Set(gestures(c.lessons[0].steps[0].cue).at(-1))].sort(),
+    );
     await expect(page.locator(".control-map p b")).toBeVisible();
+    await click("A minor");
+    await expect(page.locator(".degrees")).toHaveText("ABCDEFGA");
+    await click("Up one semitone");
+    await click("Up one semitone");
+    await expect(page.locator(".music-lab")).toContainText("B natural minor");
+    await click("Bm");
+    await page.waitForFunction(() => window.sounding?.());
+    await page.getByTitle("Reset to A minor").click();
+    await click("Dm");
+    await page.locator(".tune-slots button").nth(2).click();
+    await click(c.id === "ko" ? "Pad 4 · D" : "Choose D");
+    await expect(page.locator(".music-lab")).toContainText("D is the root");
+    await click("Push ahead");
+    await expect(page.locator(".tune-slots")).toContainText("Step 7");
+    await page.waitForFunction(() => window.sounding?.());
+    await click("Hardware");
+    await click("A minor");
+    await expect(page.locator(".tune-slots button").nth(2)).toContainText(
+      "Step 7D",
+    );
     await click("Layer mixer");
     await click("Play layers");
     await page.waitForFunction(() => window.sounding?.());
@@ -184,6 +223,7 @@ try {
       "true",
     );
     await click("Stop");
+    await click("Hardware");
     await click("Enlarge diagram");
     await expect(page.locator("dialog .desk")).toBeVisible();
     await page.keyboard.press("Escape");
@@ -198,15 +238,21 @@ try {
       for (const s of l.steps) {
         await expect(page.locator("article h2")).toHaveText(s.title);
         await expect(page.locator(".desk-display")).toBeVisible();
+        await expect(page.locator(".citations")).not.toContainText("undefined");
         await expect(page.locator(".citations a")).toHaveAttribute(
           "href",
-          l.link,
+          s.source ?? l.link,
+        );
+        expect(await lit(), s.title).toEqual(
+          [...new Set(gestures(s.cue).flat())].sort(),
         );
         if (s.focus === "keys" && total < 20) {
+          await click("Play the notes");
           await page.locator(".pocket-piano button").first().click();
           await page.waitForFunction(() => window.sounding?.());
         }
         if (c.id === "ko" && s.focus === "beat") {
+          await click("Drum pattern");
           await click("Kick step 7");
           await expect(page.locator(".desk-display")).toContainText("1.2.3");
         }
@@ -225,6 +271,14 @@ try {
     await click("Stay here");
     await expect(page.locator(".course-progress")).toContainText("100%");
     await click("Playground");
+    if (c.id === "field") {
+      await expect(page.getByLabel("Chord 1", { exact: true })).toHaveValue(
+        "0",
+      );
+      await click("Notebook");
+      await expect(page.getByRole("textbox")).toHaveValue("Keep this take");
+      await click("Playground");
+    }
     await click("Play loop");
     await page.waitForFunction(() => window.sounding?.());
     await click("Mute Bass");
@@ -237,10 +291,20 @@ try {
     await expect(page.getByLabel("Chord 1", { exact: true })).toHaveValue("6");
     await click("Reset");
     await click("Reference");
+    const selector = page.getByLabel("Filter by chapter");
+    await selector.selectOption("5");
+    await expect(page.locator(".control-guide button")).toHaveCount(15);
+    await selector.selectOption("-1");
     await page.locator(".filter input").fill(c.lessons[1].steps[0].title);
     await page.locator(".control-guide button").first().click();
     await expect(h1).toHaveText(c.lessons[1].title);
     await page.setViewportSize({ width: 390, height: 844 });
+    await click("A minor");
+    await click("Up one semitone");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      c.name + " music",
+    ).toBe(390);
     for (const title of ["Learn", "Notebook", "Reference", "Playground"]) {
       await click(title);
       expect(

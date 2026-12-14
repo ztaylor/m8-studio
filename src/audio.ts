@@ -20,6 +20,7 @@ function synth(
   dt: number,
   intervals: number[],
   style: Mix["style"],
+  step: number,
 ) {
   function envelope(
     dest: AudioNode,
@@ -66,6 +67,74 @@ function synth(
     return f;
   }
   const f = hz(n);
+  if (style === "ko") {
+    // The EP study uses original synthesized sounds. Give offbeat hats a
+    // lighter touch, and leave space between the pickup and the next kick.
+    const hiss = (dest: AudioNode, duration: number) => {
+      const src = ctx.createBufferSource();
+      src.buffer = noise;
+      src.start(t);
+      src.stop(t + duration);
+      src.connect(dest);
+    };
+    if (tr === 0) {
+      const gain = step === 15 ? 0.59 : 0.9;
+      tone(envelope(out, gain, 0.365, 0.001, 0.03), "sine", 148, 0.37, 53);
+      tone(envelope(out, 0.22, 0.13), "triangle", 186, 0.14, 82);
+      hiss(filter(envelope(out, 0.2, 0.035), "lowpass", 2000), 0.04);
+    } else if (tr === 1) {
+      hiss(
+        filter(envelope(out, 0.68, 0.25, 0.001, 0.026), "bandpass", 2350, 1250),
+        0.27,
+      );
+      tone(envelope(out, 0.4, 0.19, 0.001, 0.01), "triangle", 217, 0.2, 164);
+      tone(envelope(out, 0.16, 0.09), "sine", 346, 0.1);
+    } else if (tr === 2) {
+      hiss(
+        filter(
+          envelope(
+            out,
+            step % 4 === 0 ? 0.26 : 0.14,
+            step % 4 === 0 ? 0.123 : 0.084,
+            0.001,
+          ),
+          "highpass",
+          6050,
+        ),
+        0.13,
+      );
+    } else if (tr === 3) {
+      const a = envelope(out, 0.36, dt * 2.68, 0.008, dt * 0.93);
+      tone(a, "sine", f, dt * 2.7);
+      tone(filter(a, "lowpass", 470, 130), "triangle", f * 2, dt * 2.7);
+    } else if (tr === 4) {
+      for (const interval of intervals) {
+        const pitch = hz(n + interval);
+        const length = dt * (step === 9 ? 1.45 : 2.12);
+        const a = envelope(out, 0.13, length, 0.003, length * 0.23);
+        tone(a, "triangle", pitch, length);
+        tone(a, "sine", pitch * 0.996, length);
+        tone(envelope(out, 0.062, 0.12, 0.001), "sine", pitch * 4.02, 0.13);
+      }
+    } else {
+      // A short consonant and two resonances suggest the vowels of
+      // “cut / that / beat / up”. The learner records the actual words.
+      const [low, high] =
+        step === 13 ? [310, 2330] : step === 11 ? [810, 1570] : [625, 1180];
+      const duration = dt * (step === 3 || step === 13 ? 0.88 : 1.34);
+      hiss(filter(envelope(out, 0.28, 0.052, 0.001), "highpass", 3200), 0.055);
+      for (const formant of [low, high]) {
+        const resonance = filter(
+          envelope(out, 0.37, duration, 0.016, duration * 0.23),
+          "bandpass",
+          formant,
+        );
+        resonance.Q.value = 4;
+        tone(resonance, "sawtooth", f * 0.56, duration, f * 0.486);
+      }
+    }
+    return;
+  }
   if (tr === 0) {
     tone(envelope(out, 0.76, 0.46, 0.002), "sine", f * 3, 0.47, f * 0.77);
     tone(envelope(out, 0.09, 0.022, 0.001), "triangle", f * 13, 0.022, f);
@@ -105,30 +174,22 @@ function synth(
         const p = ctx.createStereoPanner();
         p.pan.value = pan;
         p.connect(out);
-        const v =
-          style === "ko"
-            ? envelope(p, 0.067, dt * 3.3)
-            : envelope(
-                p,
-                0.056,
-                dt * 16.9,
-                style === "field" ? 0.39 : 0.12,
-                dt * 12,
-              );
+        const v = envelope(
+          p,
+          0.056,
+          dt * 16.9,
+          style === "field" ? 0.39 : 0.12,
+          dt * 12,
+        );
         tone(
           filter(v, "lowpass", 950, 1550),
           "sawtooth",
           hz(n + interval) * (1 + pan * (style === "field" ? 0.008 : 0.004)),
-          dt * (style === "ko" ? 3.4 : 17),
+          dt * 17,
         );
       }
     }
   } else {
-    if (style === "ko") {
-      tone(envelope(out, 0.21, dt * 2.4, 0.009), "triangle", f, dt * 2.5);
-      tone(envelope(out, 0.08, dt * 1.6), "sine", f * 3, dt * 2);
-      return;
-    }
     const a = filter(
       envelope(out, 0.117, dt * 2.9, 0.014, 0.05),
       "lowpass",
@@ -150,6 +211,7 @@ export type Mix = {
   arrangement?: number[][];
   allChords?: boolean;
   chords?: number[];
+  transpose?: number;
 };
 export const original: Mix = { grid: pattern, muted: [], tempo: bpm, swing: 0 };
 export function usePlayer(volume: number) {
@@ -279,12 +341,13 @@ export function usePlayer(volume: number) {
                 noise,
                 when,
                 i,
-                val,
+                val + (i >= 3 ? (settings.transpose ?? 0) : 0),
                 dt,
                 chord
                   ? padVoicing(chord, settings.style).intervals
                   : [0, bar === 0 ? 3 : 4, 7],
                 settings.style,
+                tick % 16,
               );
             }
           });
