@@ -209,6 +209,15 @@ try {
     await click("Push ahead");
     await expect(page.locator(".tune-slots")).toContainText("Step 7");
     await page.waitForFunction(() => window.sounding?.());
+    // A finite phrase must finish unaided and become playable immediately.
+    if (c.id === "ko") {
+      await expect(page.locator(".music-lab")).toContainText("■ Stop");
+      await expect(page.locator(".music-lab")).toContainText("▶ Together", {
+        timeout: 8000,
+      });
+      await click("▶ Together");
+      await page.waitForFunction(() => window.sounding?.());
+    }
     await click("Hardware");
     await click("A minor");
     await expect(page.locator(".tune-slots button").nth(2)).toContainText(

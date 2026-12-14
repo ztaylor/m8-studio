@@ -310,7 +310,9 @@ export function usePlayer(volume: number) {
       const queue: { tick: number; when: number }[] = [];
       function update() {
         const now = c.currentTime;
-        if (when < now - 0.12) when = now;
+        // Recover from a delayed animation frame only while sequencing.
+        // Once the final note is scheduled, 'when' is the fixed end time.
+        if (tick < end && when < now - 0.12) when = now;
         while (when < now + 0.1 && tick < end) {
           const { grid, tempo, muted, swing } = mix.current;
           const dt = 15 / tempo;
