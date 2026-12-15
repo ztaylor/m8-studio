@@ -4,7 +4,7 @@
 
 **[Open Pocket Tracks](https://ztaylor.github.io/pocket-tracks/)** · [Download the offline HTML](https://github.com/ztaylor/pocket-tracks/releases/latest/download/Pocket-Tracks.html) · [Report a lesson correction](https://github.com/ztaylor/pocket-tracks/issues/new?template=correction.yml)
 
-[![The Pocket Tracks course library with M8, OP-1 field, OP-XY, K.O. II, MPC2000 and Digitakt I covers and song previews](docs/preview.png)](https://ztaylor.github.io/pocket-tracks/)
+[![The Pocket Tracks course library with M8, OP-1 field, OP-XY, K.O. II, MPC2000, Digitakt I and Deluge covers and song previews](docs/preview.png)](https://ztaylor.github.io/pocket-tracks/)
 
 ## Choose your instrument
 
@@ -16,15 +16,16 @@
 | [EP-133 K.O. II](https://ztaylor.github.io/pocket-tracks/#ko) · 48 lessons | **Sun Cut** · East Coast boom bap · 88 BPM | Build an original DJ Premier–inspired beat with a dry snare, chopped piano, a bass that turns C into Am7 and a vocal hook made from your own words. |
 | [Akai MPC2000](https://ztaylor.github.io/pocket-tracks/#mpc) · 48 lessons | **Velvet Line** · Dusty soul · 90 BPM | Sample nine sounds, play the bass and melody with 16 Levels and arrange a 24-bar beat from four sequences. |
 | [Elektron Digitakt I](https://ztaylor.github.io/pocket-tracks/#digitakt) · 51 lessons | **Glass Signal** · Dub techno · 124 BPM | Change chords on one mono track with sample locks, make a three-step echo and build six Song rows from one pattern. |
+| [Synthstrom Deluge](https://ztaylor.github.io/pocket-tracks/#deluge) · 57 lessons | **Neon Tide** · Melodic synthwave · 108 BPM | Write a four-bar hook in A minor, play clips together and export a 24-bar stereo mix using the sounds on your Deluge. |
 
-The trainer runs in a desktop browser. No account, installation, sample pack or hardware connection is required to listen and experiment. Bring your instrument to play along. The OP-XY and K.O. II courses finish by recording USB audio into a separate recording app. The M8 and OP-1 field can capture the finished song on the device.
+The trainer runs in a desktop browser. No account, installation, sample pack or hardware connection is required to listen and experiment. Bring your instrument to play along. The OP-XY and K.O. II courses finish by recording USB audio into a separate recording app. The M8, OP-1 field and Deluge can capture the finished song on the device.
 
-The [course library](https://ztaylor.github.io/pocket-tracks/) always shows all six instruments. **Resume** opens your saved lesson and step. Inside a lesson, use **Switch course** to jump to another instrument or select the **Pocket Tracks** logo to return to the library. Bookmark an instrument link in the table to open that course directly.
+The [course library](https://ztaylor.github.io/pocket-tracks/) always shows all seven instruments. **Resume** opens your saved lesson and step. Inside a lesson, use **Switch course** to jump to another instrument or select the **Pocket Tracks** logo to return to the library. Bookmark an instrument link in the table to open that course directly.
 
 ## Your first session
 
 1. **Pick a song.** Press play beneath any cover to hear its song. Try another without leaving the library. Choose **Start course** on the instrument you want to play.
-2. **Play along.** Save your work on the instrument first. In **Learn**, take one step at a time. Tap a highlighted control for help. On the Akai, Elektron and Teenage Engineering instruments, select a gesture below **Hardware** to see just that part of the move. Enlarge the diagram for a closer look.
+2. **Play along.** Save your work on the instrument first. In **Learn**, take one step at a time. Tap a highlighted control for help. On the Deluge, Akai, Elektron and Teenage Engineering instruments, select a gesture below **Hardware** to see just that part of the move. Enlarge the diagram for a closer look.
 3. **Make it yours.** In **Playground**, change one note or mute one part. Play the change on your hardware. Keep a note about the version you liked in **Notebook**. **Reference** helps you find a shortcut or get back to a technique.
 
 ### Try this by ear
@@ -38,6 +39,14 @@ In [Slow Bloom](https://ztaylor.github.io/pocket-tracks/#field), open **Build th
 On the [M8](https://ztaylor.github.io/pocket-tracks/#m8), open **Playground → Melody & chords**. Select row **4** and keep its note on **C**. Play **Am**, **F** and **C** in turn. That one note belongs to all three chords. Now choose **G** and move the C down to **B**. Listen for the tension easing.
 
 In **Chord builder**, try **Am → Dm → F → Em**. Sing A over the first three chords and step down to G on the last. The builder gives you the phrase and transpose values for the bass and pad you make in the course. The **Pattern editor** lets you mute parts, move notes and compare straight and swung timing.
+
+## Inside the Deluge course
+
+[Neon Tide](https://ztaylor.github.io/pocket-tracks/#deluge) uses **one existing kit and three synth presets**. Choose a short bass, a pad that sustains and a clear lead by ear. No pack to install, preset numbers to match or audio to record. The diagram starts on OLED. Use the display switch for a seven-segment Deluge.
+
+**Try this in Make a luminous pad.** Open **Chord shapes** and play the bright cells in the first column from bottom to top. Hold A and C in place and move E up one row to F. Switch between bars 1 and 2, then play **Hear changes**. Listen for the bass falling from A to F while the highest note rises. That's the whole first chord change.
+
+The first 19 lessons take you from a new song to a stereo WAV in the Arranger. The workshops let you reharmonize the hook, design patches, turn a loop into a live set, automate effects and connect other instruments. **Sample what you have** is optional. Try it with a desk tap, your voice or a loop from the song. Finish **Your own single** with a new arrangement and a listening test.
 
 ## Download the sample banks
 
@@ -121,7 +130,7 @@ These are computer shortcuts. Use the illustrated key combinations on your hardw
 
 ## Offline use and saved work
 
-Download [Pocket-Tracks.html](https://github.com/ztaylor/pocket-tracks/releases/latest/download/Pocket-Tracks.html) and open the saved file in a desktop browser. The file includes all six courses, audio engine, sample bank generator, fonts and artwork. Links to external documentation need internet access. GitHub's source ZIP is for development.
+Download [Pocket-Tracks.html](https://github.com/ztaylor/pocket-tracks/releases/latest/download/Pocket-Tracks.html) and open the saved file in a desktop browser. The file includes all seven courses, audio engine, sample bank generator, fonts and artwork. Links to external documentation need internet access. GitHub's source ZIP is for development.
 
 Progress, notes, bookmarks, preferences, the edited pattern and the chord builder save in **local browser storage**. The app has no analytics or sync service. Use the same browser and address to resume. The website and downloaded file have separate storage, and some browsers restrict storage for local files. Clearing site data can erase your notes. Save your actual music on your instrument.
 
@@ -131,7 +140,7 @@ Progress, notes, bookmarks, preferences, the edited pattern and the chord builde
 
 ## Accuracy and feedback
 
-This is an independent learning project, unaffiliated with Dirtywave, Teenage Engineering, Akai or Elektron. The diagrams simplify the display and Web Audio approximates the musical parts. The trainer does not read your device, check your key presses or transfer projects. Patch values and musical choices are starting points.
+This is an independent learning project, unaffiliated with Dirtywave, Teenage Engineering, Akai, Elektron or Synthstrom Audible. The diagrams simplify the display and Web Audio approximates the musical parts. The trainer does not read your device, check your key presses or transfer projects. Patch values and musical choices are starting points.
 
 The M8 course was checked on December 14, 2026 against the [Dirtywave operation manual 6.5.2](https://cdn.shopify.com/s/files/1/0455/0485/6229/files/m8_operation_manual_v20260421.pdf?v=1776791699) and [firmware changes through 6.6.5](https://github.com/Dirtywave/M8Firmware/blob/main/changelog.txt). Newer controls are marked in the lessons. See [Dirtywave’s downloads](https://dirtywave.com/pages/resources-downloads) for updates.
 
@@ -146,7 +155,9 @@ The sampler courses were checked against these sources on December 15, 2026.
 - [Akai MPC2000 Operator’s Manual, archived PDF](https://www.synthxl.com/wp-content/uploads/2018/04/Akai-MPC-2000-Owner-MAnual.pdf) and the [MPC2000 manual pack with the 1.50 and 1.70 supplements](https://www.mpc-tutor.com/akai-mpc-resources-downloads/). The trainer shows printed page numbers and accounts for the 12 front-matter pages when opening the PDF. For steps marked **OS addenda**, open the original MPC2000 pack and use the supplement and page indicated in the lesson.
 - [Elektron Digitakt User Manual for OS 1.54](https://www.elektron.se/media/2026/10/Digitakt-User-Manual_ENG_OS1.54_260930.pdf) and [Digitakt support and downloads](https://www.elektron.se/support-downloads/digitakt).
 
-**Hardware feedback is especially welcome.** Browser tests cover all six courses. A physical end-to-end playthrough is still needed. If a shortcut behaves differently, [report a correction](https://github.com/ztaylor/pocket-tracks/issues/new?template=correction.yml) with your model, firmware, lesson, step and starting view. For audio, layout or offline problems, [file a trainer bug](https://github.com/ztaylor/pocket-tracks/issues/new?template=bug.yml).
+The Deluge course targets [community firmware 1.3.0 Derbyshire](https://github.com/SynthstromAudible/DelugeFirmware/releases/tag/v1.3.0), the [stable release](https://delugecommunity.com/downloads/) checked December 15, 2026. See [controls and navigation](https://delugecommunity.com/manual/device_overview/controls/), the [shortcut reference](https://delugecommunity.com/reference/shortcuts/) and [mixdown export](https://delugecommunity.com/features/audio_export/#mixdown-export). The living guide also describes nightly builds. Follow the version labels when comparing features.
+
+**Hardware feedback is especially welcome.** Browser tests cover all seven courses. A physical end-to-end playthrough is still needed. If a shortcut behaves differently, [report a correction](https://github.com/ztaylor/pocket-tracks/issues/new?template=correction.yml) with your model, firmware, lesson, step and starting view. For audio, layout or offline problems, [file a trainer bug](https://github.com/ztaylor/pocket-tracks/issues/new?template=bug.yml).
 
 ## Run from source
 
@@ -170,7 +181,7 @@ pnpm test:browser
 
 The build type-checks the project and creates both a static site in `dist/` and the single-file `dist/Pocket-Tracks.html`. See [testing and releases](docs/verification.md) for hosted checks and the publishing workflow.
 
-To contribute, start with [the catalog](src/library.ts), [Night Drive](src/course.ts), [M8 workshops](src/lessons/m8.ts), [M8 Sketch](src/sketch.ts), [field](src/field.ts), [XY](src/xy.ts), [K.O. II](src/ko.ts), [MPC2000](src/mpc.ts), [Digitakt I](src/digitakt.ts), [sampler panels](src/SamplerPanel.tsx), [hardware controls](src/hardware.ts), [listening exercises](src/lessons/music.ts), [reference entries](src/reference.tsx), [score and chord data](src/song.ts), the [sample banks](src/banks.ts) or the [audio engine](src/audio.ts). For hardware changes, include the manual page, firmware note or observation that supports your edit.
+To contribute, start with [the catalog](src/library.ts), [Night Drive](src/course.ts), [M8 workshops](src/lessons/m8.ts), [M8 Sketch](src/sketch.ts), [field](src/field.ts), [XY](src/xy.ts), [K.O. II](src/ko.ts), [MPC2000](src/mpc.ts), [Digitakt I](src/digitakt.ts), [Deluge](src/deluge.ts), [Neon Tide score](src/neon.ts), [sampler panels](src/SamplerPanel.tsx), [hardware controls](src/hardware.ts), [listening exercises](src/lessons/music.ts), [reference entries](src/reference.tsx), [score and chord data](src/song.ts), the [sample banks](src/banks.ts) or the [audio engine](src/audio.ts). For hardware changes, include the manual page, firmware note or observation that supports your edit.
 
 ## License and credits
 

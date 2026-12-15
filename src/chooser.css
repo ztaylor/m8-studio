@@ -542,3 +542,70 @@ a.brand:hover {
     width: min(1350px, 93%);
   }
 }
+
+.course-card.deluge {
+  --ink: #72eff7;
+}
+.deluge .instrument-art {
+  width: 44%;
+  right: 5%;
+  height: auto;
+  aspect-ratio: auto;
+  top: 52%;
+  transform: translateY(-50%) rotate(-7deg);
+}
+.deluge .instrument-label h2 span {
+  display: block;
+  font-size: 12px;
+  margin: 5px 0 0;
+  letter-spacing: 0;
+  color: #d8eefa;
+}
+@media (min-width: 751px) and (max-width: 1109px) {
+  .course-card.deluge {
+    grid-column: span 2;
+  }
+  .deluge .instrument-art {
+    width: min(30%, 230px);
+    right: 12%;
+  }
+}
+@media (min-width: 1110px) {
+  .course-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(13px, 1.3vw, 21px);
+  }
+  .course-card {
+    grid-column: span 3;
+  }
+  .course-card:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+}
+@container (max-width:330px) {
+  .instrument-label h2 {
+    font-size: 27px;
+  }
+  .maker {
+    font-size: 9px;
+  }
+  .course-link {
+    padding-inline: 15px;
+  }
+  .ko .instrument-art,
+  .m8 .instrument-art {
+    height: 62%;
+    right: 5%;
+  }
+  .listen {
+    padding-inline: 13px;
+  }
+  .listen-label small {
+    font-size: 10px;
+  }
+  .course-action {
+    font-size: 12px;
+    height: 35px;
+    padding-inline: 10px;
+  }
+}

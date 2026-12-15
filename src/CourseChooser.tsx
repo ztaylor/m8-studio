@@ -184,12 +184,15 @@ export function CourseChooser({
                           ? "Akai"
                           : c.id === "digitakt"
                             ? "Elektron"
-                            : "Teenage Engineering"}
+                            : c.id === "deluge"
+                              ? "Synthstrom Audible"
+                              : "Teenage Engineering"}
                     </span>
                     <h2>
                       {title}
                       {c.id === "m8" && <span>Model:02</span>}
                       {c.id === "ko" && <span>EP-133</span>}
+                      {c.id === "deluge" && <span>Community 1.3</span>}
                     </h2>
                     <div className="lesson-count" id={c.id + "-lessons"}>
                       {complete ? <Check size={15} /> : <BookOpen size={15} />}

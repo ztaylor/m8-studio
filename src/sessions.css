@@ -1329,3 +1329,85 @@
   text-transform: none;
   text-align: left;
 }
+
+.deluge {
+  --art: url("/deluge.webp");
+}
+@media (max-width: 700px) {
+  .banner.deluge {
+    background-image:
+      linear-gradient(90deg, #080922e6, #08092291 54%, transparent 84%),
+      var(--art);
+  }
+}
+.deluge-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: #bbbfd9;
+  font: 11px var(--mono);
+  margin-bottom: 10px;
+}
+.deluge-display button {
+  border: 1px solid #51526a;
+  background: #1e2132;
+  color: #c9d6ff;
+  border-radius: 6px;
+  padding: 5px 9px;
+}
+.big .control-map .deluge-panel {
+  max-width: min(805px, 90vh);
+}
+.deluge-notes {
+  display: grid;
+  grid-template-columns: 40px repeat(16, minmax(0, 1fr));
+  gap: 3px;
+  margin: 14px 0;
+  align-items: center;
+  container-type: inline-size;
+}
+.deluge-notes div {
+  display: contents;
+}
+.deluge-notes b,
+.deluge-notes small {
+  text-align: center;
+  color: #acb4cf;
+  font-size: clamp(8px, 2.5cqw, 12px);
+}
+.deluge-notes button {
+  font: 600 11px var(--mono);
+}
+.deluge-notes i,
+.deluge-notes button:not(:first-child) {
+  width: 100%;
+  border-radius: 3px;
+  aspect-ratio: 1;
+  min-height: 14px;
+  background: currentColor;
+}
+.deluge-notes i {
+  background: #24283e;
+}
+.deluge-notes i:nth-child(4n + 2) {
+  background: #3a3d57;
+}
+.deluge-notes i.tail {
+  background: currentColor;
+  opacity: 0.45;
+}
+.deluge-notes .current {
+  outline: 1px solid white;
+  outline-offset: 1px;
+}
+.deluge-notes button:hover {
+  outline: 1px solid var(--mint);
+}
+.desk-display .neon-roll p {
+  text-transform: none;
+  margin: 9px auto 0;
+}
+.desk-display .neon-roll p:first-of-type {
+  color: var(--mint);
+}

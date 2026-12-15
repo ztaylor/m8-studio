@@ -404,6 +404,8 @@ function App() {
   const [zoomM8, setZoomM8] = useState<M8Panel>("M8");
   const [volume, setVolume] = useStored("volume", 0.55);
   const [large, setLarge] = useStored("largeType", false);
+  const screen = useStored("sevenSegment", false, c.id === "deluge");
+  const [zoomBar, setZoomBar] = useState(0);
   const [zoomMusic, setZoomMusic] =
     useState<import("./Sessions").PanelView>("hardware");
   const [popup, show] = useState<Popup>(null);
@@ -856,11 +858,18 @@ function App() {
                         ? source.includes("#page=")
                           ? "p. " + (Number(source.split("#page=")[1]) - 12)
                           : "OS addenda"
-                        : c.id === "field" || c.id === "digitakt"
-                          ? "p. " + source.split("=")[1]
-                          : usesSessionPanel
-                            ? source.split("/").pop()?.replaceAll("-", " ")
-                            : "Firmware notes"}{" "}
+                        : c.id === "deluge"
+                          ? source
+                              .split("#")[0]
+                              .split("/")
+                              .filter(Boolean)
+                              .pop()
+                              ?.replaceAll("_", " ")
+                          : c.id === "field" || c.id === "digitakt"
+                            ? "p. " + source.split("=")[1]
+                            : usesSessionPanel
+                              ? source.split("/").pop()?.replaceAll("-", " ")
+                              : "Firmware notes"}{" "}
                       ↗
                     </a>
                   )}
@@ -887,7 +896,9 @@ function App() {
                   c={c}
                   step={step}
                   player={player}
-                  zoom={(music) => {
+                  screen={screen}
+                  zoom={(music, bar) => {
+                    setZoomBar(bar);
                     setZoomMusic(music);
                     show("zoom");
                   }}
@@ -1016,6 +1027,8 @@ function App() {
             usesSessionPanel ? (
               <SessionPanel
                 startMusic={zoomMusic}
+                screen={screen}
+                startBar={zoomBar}
                 c={c}
                 step={step}
                 player={player}

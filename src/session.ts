@@ -2,7 +2,8 @@ import type { Lesson } from "./course.ts";
 import { refNotes } from "./song.ts";
 export const fieldManual =
   "https://assets.teenage.engineering/_img/69f248938d433104c4dd1846_original.pdf#page=";
-export type Instrument = "m8" | "field" | "xy" | "ko" | "mpc" | "digitakt";
+export type Instrument =
+  "m8" | "field" | "xy" | "ko" | "mpc" | "digitakt" | "deluge";
 export type Setup = {
   id: Instrument;
   name: string;
@@ -20,6 +21,7 @@ export type Setup = {
   layers: [string, number[]][];
   chapters: { title: string; lessons: Lesson[] }[];
   grid: number[][];
+  leadBars?: number[][];
 };
 export function grid(rows: number[][], lead: number[]) {
   return rows.map((row, i) =>

@@ -1,9 +1,10 @@
+import { DelugeRoll } from "./DelugeRoll";
 import { Samples } from "./Samples";
 import { hasBank } from "./banks";
 import { stepPosition } from "./samplers";
 import { Music } from "./Music";
 import { padVoicing } from "./song";
-import { Controls } from "./Controls";
+import { Controls, type DisplaySetting } from "./Controls";
 import { useState, useEffect } from "react";
 import {
   Check,
@@ -106,7 +107,9 @@ export function Guides({ c }: { c: Course }) {
             ? "Akai · MPC2000 Operator’s Manual (mirror)"
             : c.id === "digitakt"
               ? "Elektron · Digitakt User Manual"
-              : "Teenage Engineering · " + c.name + " guide"}{" "}
+              : c.id === "deluge"
+                ? "Deluge Community · Feature guide"
+                : "Teenage Engineering · " + c.name + " guide"}{" "}
           ↗
         </a>
       </p>
@@ -123,7 +126,9 @@ export function Guides({ c }: { c: Course }) {
           ? "MPC-Tutor archive · original manual and OS " +
             c.os +
             " supplements"
-          : "Firmware notes · OS " + c.os}{" "}
+          : c.id === "deluge"
+            ? "Community firmware " + c.os + " · Derbyshire"
+            : "Firmware notes · OS " + c.os}{" "}
         ↗
       </a>
       <p>
@@ -335,18 +340,24 @@ export function SessionPanel({
   zoom,
   expanded,
   startMusic,
+  screen,
+  startBar,
 }: {
   c: Course;
   step: Step;
   player: Player;
-  zoom: (music: PanelView) => void;
+  zoom: (music: PanelView, bar: number) => void;
+  screen: DisplaySetting;
+  startBar?: number;
   expanded?: boolean;
   startMusic?: PanelView;
 }) {
   const f = step.focus;
   const [solo, setSolo] = useState(-1),
-    [bar, setBar] = useState(0),
+    [bar, setBar] = useState(startBar ?? (step.bar ?? 1) - 1),
     [pos, locate] = useState(0);
+  const roll =
+    c.id === "deluge" && ["beat", "bass", "lead", "chords"].includes(f);
   const notes = f === "keys" || f === "chords";
   const lanes = f === "tracks" || f === "loop" || f === "form";
   const form = f === "form";
@@ -393,7 +404,7 @@ export function SessionPanel({
           : [],
   );
   function loop() {
-    player.play("lesson", { ...mix, muted });
+    player.play("lesson", { ...mix, muted }, roll ? bar * 16 : 0);
   }
   function hear(index: number) {
     setBar(index);
@@ -436,7 +447,7 @@ export function SessionPanel({
         <button
           className="icon-btn"
           aria-label={expanded ? "Close" : "Enlarge diagram"}
-          onClick={() => zoom(display)}
+          onClick={() => zoom(display, bar)}
         >
           {expanded ? <X size={17} /> : <Maximize2 size={17} />}
         </button>
@@ -456,8 +467,10 @@ export function SessionPanel({
           <Music id={c.id} player={player} tempo={c.tempo} />
         ) : controls ? (
           <Controls
+            screen={screen}
             id={c.id as Exclude<typeof c.id, "m8">}
             title={step.title}
+            map={roll ? { part: f, bar } : undefined}
             cue={step.cue!}
             tempo={c.tempo}
           />
@@ -468,9 +481,11 @@ export function SessionPanel({
                 {(form
                   ? c.id === "mpc"
                     ? ["02", "03", "01", "04", "01", "02"]
-                    : c.id === "field" || c.id === "digitakt"
-                      ? [1, 2, 3, 4, 5, 6]
-                      : [1, 2, 3, 4, 5, 4]
+                    : c.id === "deluge"
+                      ? ["1", "5", "9", "13", "17", "21"]
+                      : c.id === "field" || c.id === "digitakt"
+                        ? [1, 2, 3, 4, 5, 6]
+                        : [1, 2, 3, 4, 5, 4]
                   : c.progression.map((v) => palette[v].name)
                 ).map((v, i) => (
                   <span key={i}>{v}</span>
@@ -509,16 +524,29 @@ export function SessionPanel({
               {form
                 ? (c.id === "ko"
                     ? "Scene × 4 positions"
-                    : c.id === "field"
-                      ? "Lap"
-                      : c.id === "mpc"
-                        ? "Sequence"
-                        : c.id === "digitakt"
-                          ? "Song row"
-                          : "Scene") + " · 4 bars per column"
+                    : c.id === "deluge"
+                      ? "Start bar"
+                      : c.id === "field"
+                        ? "Lap"
+                        : c.id === "mpc"
+                          ? "Sequence"
+                          : c.id === "digitakt"
+                            ? "Song row"
+                            : "Scene") + " · 4 bars per column"
                 : "TAP A LAYER TO SOLO"}
             </p>
           </>
+        ) : roll ? (
+          <DelugeRoll
+            part={f}
+            bar={column}
+            selectBar={(i) => {
+              player.stop();
+              setBar(i);
+            }}
+            position={running ? stepIndex : -1}
+            player={player}
+          />
         ) : notes ? (
           <>
             <div className="shape-grid">
@@ -748,7 +776,15 @@ export function Workshop({
     [swing, feel] = useState(c.swing),
     [off, mute] = useState<number[]>([]),
     [pitch, pick] = useState(69);
-  const settings = { ...score(c), chords, tempo, swing, grid, muted: off };
+  const settings = {
+    ...score(c),
+    leadBars: undefined,
+    chords,
+    tempo,
+    swing,
+    grid,
+    muted: off,
+  };
   const playing = player.mode === "lab",
     bar = playing ? Math.floor(player.step / 16) % 4 : 0;
   useEffect(() => {
@@ -905,7 +941,9 @@ export function Workshop({
                 ? "Each step is 24 clocks. Repeat the rhythm over four bars. Pick the matching bass pad in 16 Levels and a sampled chord for each bar. New chord choices need new samples."
                 : c.id === "digitakt"
                   ? "Copy the rhythm across four pages. Set T4 NOTE and T5 sample locks for each bar. Capture any new chord shapes first."
-                  : "Each block of four steps is a beat. Step 7 reads 1.2.3. To play different chords per bar, extend B and C to four bars. Am uses C E G above the bass for Am7. The Chops row stands in for your samples."}
+                  : c.id === "deluge"
+                    ? "One screen at 1/16 zoom. Repeat this rhythm over four bars. The guided song varies the lead each bar. Here you can try one phrase over all four chords."
+                    : "Each block of four steps is a beat. Step 7 reads 1.2.3. To play different chords per bar, extend B and C to four bars. Am uses C E G above the bass for Am7. The Chops row stands in for your samples."}
         </p>
       </div>
     </div>

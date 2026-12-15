@@ -67,6 +67,35 @@ export function synth(
     return f;
   }
   const f = hz(n);
+  if (style === "deluge" && tr >= 3) {
+    if (tr === 3) {
+      const body = envelope(out, 0.32, dt * 1.5, 0.004, dt * 0.4);
+      tone(body, "sine", f, dt * 1.5);
+      tone(filter(body, "lowpass", 1140, 215), "sawtooth", f, dt * 1.5);
+    } else if (tr === 4) {
+      for (const interval of intervals) {
+        for (const side of [-1, 1]) {
+          const pan = ctx.createStereoPanner();
+          pan.pan.value = side * 0.68;
+          pan.connect(out);
+          const pad = filter(
+            envelope(pan, 0.061, dt * 14, 0.075, dt * 11.45),
+            "lowpass",
+            1850,
+            940,
+          );
+          tone(pad, "sawtooth", hz(n + interval) * (1 + side * 0.003), dt * 14);
+        }
+      }
+    } else {
+      const life = dt * 2.35;
+      const pluck = envelope(out, 0.15, life, 0.009, dt * 0.77);
+      tone(filter(pluck, "lowpass", 3600, 1050), "square", f, life);
+      tone(pluck, "triangle", f * 1.002, life);
+      tone(envelope(out, 0.035, 0.16), "sine", 2 * f, 0.17);
+    }
+    return;
+  }
   if (style === "mpc" || style === "digitakt") {
     const dub = style === "digitakt";
     if (tr === 0) {

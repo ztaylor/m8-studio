@@ -1,3 +1,4 @@
+import { deluge } from "./deluge.ts";
 import { mpc } from "./mpc.ts";
 import { digitakt } from "./digitakt.ts";
 import { field } from "./field.ts";
@@ -24,7 +25,7 @@ const m8: Setup = {
   grid: pattern,
   chapters,
 };
-export const catalog = [m8, field, xy, ko, mpc, digitakt].map((c) => ({
+export const catalog = [m8, field, xy, ko, mpc, digitakt, deluge].map((c) => ({
   ...c,
   lessons: c.chapters.flatMap((chapter, group) =>
     chapter.lessons.map((lesson) => ({ ...lesson, group })),
@@ -36,6 +37,7 @@ export const prefix = (id: string) =>
 export function score(c: Course) {
   return {
     grid: c.grid,
+    ...(c.leadBars ? { leadBars: c.leadBars } : {}),
     tempo: c.tempo,
     swing: c.swing,
     muted: [],

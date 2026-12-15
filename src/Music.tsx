@@ -55,6 +55,8 @@ export function MusicSession({ children }: { children: ReactNode }) {
   return <Phrase.Provider value={state}>{children}</Phrase.Provider>;
 }
 const advice = {
+  deluge:
+    "In a synth clip, hold Scale and tap the A audition pad. Cycle SHIFT + Scale to minor. Check the eight rows bottom to top. In Session, press and turn Vertical to transpose the scale clips together. Check the interval first.",
   mpc: "For an A sample, choose 16 LEVELS → NOTE VAR → TUNING with original pad 1. The natural-minor pads are 1, 3, 4, 6, 8, 9, 11, 13. Shift every pitched sample together to move the key.",
   digitakt:
     "For the A4 sample set SRC TUNE to +3 first. Hold FUNC + TRK, choose the root above, Aeolian and KB FOLD on. Trigs 9–16 cover one octave. A single audio track plays one note at a time.",

@@ -36,6 +36,7 @@ export const views = [
 export type View = (typeof views)[number];
 export type Step = {
   cue?: string;
+  bar?: number;
   example?: string[];
   pages?: number[];
   source?: string;

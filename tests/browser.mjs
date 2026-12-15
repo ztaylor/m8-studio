@@ -63,7 +63,7 @@ try {
   await click("Stop " + catalog.at(-1).song);
   await expect(page.locator(".course-card.is-playing")).toHaveCount(0);
   await page.getByLabel("Preview volume").fill("0.4");
-  for (const width of [320, 390, 768, 1280]) {
+  for (const width of [320, 390, 768, 1110, 1440, 1280]) {
     await page.setViewportSize({ width, height: 768 });
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -349,6 +349,19 @@ try {
     await click("Preview song");
     await page.waitForFunction(() => window.sounding?.());
     await click("Stop preview");
+    if (c.id === "deluge") {
+      await expect(button("Samples")).toHaveCount(0);
+      const display = button("Use seven-segment display");
+      await expect(display).toHaveText(/OLED/);
+      await display.click();
+      await page.reload();
+      await expect(display).toHaveText(/7-seg/);
+      await click("Enlarge diagram");
+      await page.locator("dialog .deluge-display button").click();
+      await page.keyboard.press("Escape");
+      await expect(display).toHaveText(/OLED/);
+      await expect(page.locator(".deluge-panel")).toBeVisible();
+    }
     if (hasBank(c)) {
       await click("Samples");
       const deck = page.locator(".sample-deck");
@@ -511,6 +524,44 @@ try {
             c.id === "mpc" ? "003.03.48" : "Page 3 · step 43",
           );
         }
+        if (
+          c.id === "deluge" &&
+          ["Change the first word", "Keep A and C", "Make six pulses"].includes(
+            s.title,
+          )
+        ) {
+          const part =
+            s.focus === "lead"
+              ? "Hook rhythm"
+              : s.focus === "bass"
+                ? "Bass pattern"
+                : "Chord shapes";
+          await click(part);
+          const bars = page.locator(".neon-roll .score-bars button");
+          await expect(bars.nth((s.bar ?? 1) - 1)).toHaveAttribute(
+            "aria-pressed",
+            "true",
+          );
+          await click(
+            s.focus === "lead"
+              ? "G4 column 1"
+              : s.focus === "bass"
+                ? "A2 column 7"
+                : "F4 column 1",
+          );
+          await page.waitForFunction(() => window.sounding?.());
+          await bars.last().click();
+          await expect(bars.last()).toHaveAttribute("aria-pressed", "true");
+          await click("Enlarge diagram");
+          await expect(
+            page.locator("dialog .neon-roll .score-bars button").last(),
+          ).toHaveAttribute("aria-pressed", "true");
+          await page.keyboard.press("Escape");
+          await click(s.focus === "chords" ? "Hear changes" : "Hear part");
+          await page.waitForFunction(() => window.sounding?.());
+          await expect(bars.last()).toHaveAttribute("aria-pressed", "true");
+          await click("Hardware");
+        }
         if (c.id === "ko" && s.focus === "beat") {
           await click("Drum pattern");
           await click("Kick step 7");
@@ -596,7 +647,7 @@ try {
   await page.goto(url + "#unknown");
   await expect(h1).toHaveText("Choose your course.");
   console.log(
-    "Landing page, all six previews, direct links, switcher, history and course progress passed.",
+    "Landing page, all seven previews, direct links, switcher, history and course progress passed.",
   );
   expect(errors).toEqual([]);
   console.log(

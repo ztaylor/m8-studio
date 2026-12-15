@@ -129,9 +129,11 @@ export function padVoicing(chord: (typeof palette)[number], style?: string) {
       ? [3, 7, 10]
       : style === "field" && chord.name === "Em"
         ? [7, 12, 15]
-        : style === "field" && chord.name === "F"
+        : (style === "field" || style === "deluge") && chord.name === "F"
           ? [4, 7, 12]
-          : chord.intervals;
+          : style === "deluge" && chord.name === "G"
+            ? [4, 7, 12]
+            : chord.intervals;
   return {
     intervals,
     tones: intervals.map((v) => letter(57 + chord.offset + v)),

@@ -1,3 +1,4 @@
+import { delugeControls, delugeNames } from "./delugeControls.ts";
 import type { Instrument } from "./session";
 import {
   mpcControls,
@@ -9,6 +10,7 @@ export const banks: Record<
   Exclude<Instrument, "m8">,
   Record<string, string>
 > = {
+  deluge: delugeControls,
   mpc: mpcControls,
   digitakt: digitaktControls,
   field: {
@@ -174,6 +176,7 @@ const labels: Record<string, string> = {
   BEND: "Pitch bend",
 };
 export function controlName(id: DeviceId, k: string) {
+  if (id === "deluge") return delugeNames[k] ?? k;
   const n = Number(k.slice(1));
   if (id === "mpc" || id === "digitakt") {
     if (id === "mpc" && /^N\d$/.test(k))
@@ -279,7 +282,7 @@ export const cueLabel = (id: DeviceId, group: string) =>
     .join("");
 export function hardwareKeys(id: DeviceId) {
   const base = Object.keys(banks[id]);
-  if (id === "mpc" || id === "digitakt") return base;
+  if (id === "mpc" || id === "digitakt" || id === "deluge") return base;
   const more =
     id === "ko"
       ? [...pads, "X", "Y", "MINUS", "PLUS", "SLIDE", "ERASE", "PADS", "NUM"]

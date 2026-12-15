@@ -1,3 +1,4 @@
+import { DelugePanel } from "./DelugePanel";
 import { SamplerPanel } from "./SamplerPanel";
 import { useId, useState, type ReactNode } from "react";
 import {
@@ -80,17 +81,23 @@ const marks = [
   "✳",
   "⊙",
 ];
+export type DisplaySetting = readonly [boolean, (segment: boolean) => void];
 export function Controls({
+  screen,
   id,
   cue,
+  map,
   tempo,
   title,
 }: {
   id: DeviceId;
+  screen?: DisplaySetting;
   cue?: string;
+  map?: { part: string; bar: number };
   tempo: number;
   title: string;
 }) {
+  const segment = screen?.[0] ?? false;
   const [chosen, pick] = useState("");
   const [phase, choose] = useState(-1);
   const uid = useId();
@@ -166,7 +173,13 @@ export function Controls({
               rx={round}
               stroke={selected ? "#fff37a" : "#51ffcf"}
               strokeWidth={4}
-              fill={selected ? "#ffdc4244" : "#28fdc766"}
+              fill={
+                selected
+                  ? "#ffdc4244"
+                  : k === "GRID"
+                    ? "#28fdc716"
+                    : "#28fdc766"
+              }
             />
           </>
         )}
@@ -295,7 +308,7 @@ export function Controls({
       </>,
     );
   }
-  const op = !ko && (
+  const op = (id === "field" || xy) && (
     <>
       <rect
         x="1"
@@ -688,22 +701,32 @@ export function Controls({
   const drawing = (
     <svg
       className={
-        id === "mpc" || id === "digitakt" ? "sampler" : ko ? "ep133" : "op"
+        id === "deluge"
+          ? "deluge-panel"
+          : id === "mpc" || id === "digitakt"
+            ? "sampler"
+            : ko
+              ? "ep133"
+              : "op"
       }
       viewBox={
-        id === "mpc"
-          ? "-3 -3 706 594"
-          : id === "digitakt"
-            ? "-3 -3 606 504"
-            : ko
-              ? "-3 0 470 634"
-              : "-5 -5 893 330"
+        id === "deluge"
+          ? "-4 0 828 560"
+          : id === "mpc"
+            ? "-3 -3 706 594"
+            : id === "digitakt"
+              ? "-3 -3 606 504"
+              : ko
+                ? "-3 0 470 634"
+                : "-5 -5 893 330"
       }
       role="group"
       aria-label={id + " interactive hardware"}
     >
       <defs>
         {Object.entries({
+          brass: ["#ffe6ad", "#91602e"],
+          wood: ["#c58755", "#74402c"],
           silver: ["#ececec", "#a9adb2"],
           light: ["#fefdf9", "#c1bdb9"],
           case: ["#343537", "#191a1e"],
@@ -729,7 +752,9 @@ export function Controls({
           />
         </pattern>
       </defs>
-      {id === "mpc" || id === "digitakt" ? (
+      {id === "deluge" ? (
+        <DelugePanel {...{ button, fill, hits, tempo, segment, map }} />
+      ) : id === "mpc" || id === "digitakt" ? (
         <SamplerPanel
           id={id}
           button={button}
@@ -753,6 +778,18 @@ export function Controls({
   return (
     <div className="control-map">
       {drawing}
+      {id === "deluge" && (
+        <div className="deluge-display">
+          <span>Community 1.3.0</span>
+          <button
+            aria-label="Use seven-segment display"
+            aria-pressed={segment}
+            onClick={() => screen?.[1](!segment)}
+          >
+            {segment ? "7-seg" : "OLED"} ⇄
+          </button>
+        </div>
+      )}
       <div className="cue-strip" aria-label="Highlight a gesture">
         {stages.length > 1 && (
           <button
@@ -768,6 +805,7 @@ export function Controls({
         {cue.split("|").map((g, i) => (
           <button
             key={i}
+            aria-label={"Highlight " + cueLabel(id, g)}
             aria-pressed={phase === i || stages.length === 1}
             onClick={() => {
               pick("");

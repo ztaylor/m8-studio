@@ -5,7 +5,7 @@ import { catalog, prefix, score, isOriginalSketch } from "../src/library.ts";
 import { palette, pattern, parts, startingChords } from "../src/song.ts";
 test("the original M8 storage keys and musical arrangement survive the rename", () => {
   assert.equal(prefix("m8"), "m8-studio:");
-  assert.equal(new Set(catalog.map((c) => prefix(c.id))).size, 6);
+  assert.equal(new Set(catalog.map((c) => prefix(c.id))).size, 7);
   assert.deepEqual(score(catalog[0]), {
     grid: pattern,
     tempo: 100,
@@ -24,11 +24,13 @@ for (const c of catalog.slice(1)) {
       assert.ok(c.chapters.some((ch) => ch.title === "A minor by ear"));
       assert.match(c.chapters.at(-1).title, /Your own/);
       const source =
-        c.id === "mpc"
-          ? /^https:\/\/www\.(synthxl\.com|mpc-tutor\.com)\//
-          : c.id === "digitakt"
-            ? /^https:\/\/www\.elektron\.se\//
-            : /^https:\/\/(assets\.)?teenage\.engineering\//;
+        c.id === "deluge"
+          ? /^https:\/\/delugecommunity\.com\//
+          : c.id === "mpc"
+            ? /^https:\/\/www\.(synthxl\.com|mpc-tutor\.com)\//
+            : c.id === "digitakt"
+              ? /^https:\/\/www\.elektron\.se\//
+              : /^https:\/\/(assets\.)?teenage\.engineering\//;
       const ids = hardwareKeys(c.id);
       for (const key of ids) assert.ok(explain(c.id, key), key);
       assert.equal(
