@@ -57,7 +57,7 @@ try {
     await expect(button("Stop " + c.song)).toBeVisible();
     await expect(page.locator(".course-card.is-playing")).toHaveCount(1);
   }
-  await click("Stop Sun Cut");
+  await click("Stop " + catalog.at(-1).song);
   await expect(page.locator(".course-card.is-playing")).toHaveCount(0);
   await page.getByLabel("Preview volume").fill("0.4");
   for (const width of [320, 390, 768, 1280]) {
@@ -346,6 +346,17 @@ try {
     await click("Preview song");
     await page.waitForFunction(() => window.sounding?.());
     await click("Stop preview");
+    if (c.id === "mpc" || c.id === "digitakt") {
+      await click("Samples");
+      const pads = page.locator(".sample-deck button");
+      await expect(pads).toHaveCount(9);
+      for (const pad of await pads.all()) {
+        await pad.click();
+        await page.waitForFunction(() => window.sounding?.());
+        await expect(pad).toHaveClass("played");
+      }
+      await click("Hardware");
+    }
     await page.locator(".te-key.lit").first().click();
     await expect(page.locator(".te-key.picked")).toHaveCount(1);
     await page.locator(".cue-strip button").last().click();
@@ -367,7 +378,15 @@ try {
     await page.getByTitle("Reset to A minor").click();
     await click("Dm");
     await page.locator(".tune-slots button").nth(2).click();
-    await click(c.id === "ko" ? "Pad 4 · D" : "Choose D");
+    await click(
+      c.id === "ko"
+        ? "Pad 4 · D"
+        : c.id === "mpc"
+          ? "Pad 6 · D"
+          : c.id === "digitakt"
+            ? "Trig 12 · D"
+            : "Choose D",
+    );
     await expect(page.locator(".music-lab")).toContainText("D is the root");
     await click("Push ahead");
     await expect(page.locator(".tune-slots")).toContainText("Step 7");
@@ -422,6 +441,18 @@ try {
           await click("Play the notes");
           await page.locator(".pocket-piano button").first().click();
           await page.waitForFunction(() => window.sounding?.());
+        }
+        if (
+          (c.id === "mpc" || c.id === "digitakt") &&
+          l === c.lessons[1] &&
+          s === l.steps[0]
+        ) {
+          await click("Drum pattern");
+          await page.locator(".score-bars button").nth(2).click();
+          await click("Kick step 11");
+          await expect(page.locator(".step-position")).toContainText(
+            c.id === "mpc" ? "003.03.48" : "Page 3 · step 43",
+          );
         }
         if (c.id === "ko" && s.focus === "beat") {
           await click("Drum pattern");
@@ -508,7 +539,7 @@ try {
   await page.goto(url + "#unknown");
   await expect(h1).toHaveText("Choose your course.");
   console.log(
-    "Landing page, all four previews, direct links, switcher, history and course progress passed.",
+    "Landing page, all six previews, direct links, switcher, history and course progress passed.",
   );
   expect(errors).toEqual([]);
   console.log(

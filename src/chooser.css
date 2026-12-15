@@ -517,3 +517,28 @@ a.brand:hover {
     transition: none;
   }
 }
+.course-card.mpc {
+  --ink: #ff9380;
+}
+.course-card.digitakt {
+  --ink: #95caff;
+}
+.mpc .instrument-art,
+.digitakt .instrument-art {
+  height: auto;
+  aspect-ratio: auto;
+  width: min(42%, 182px);
+  right: 5%;
+  transform: translateY(-49%) rotate(-9deg);
+}
+.digitakt .instrument-art {
+  transform: translateY(-50%) rotate(9deg);
+}
+@media (min-width: 1110px) {
+  .course-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .chooser-width {
+    width: min(1350px, 93%);
+  }
+}

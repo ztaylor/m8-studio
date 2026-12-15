@@ -373,7 +373,7 @@ function SearchPanel({
 function App() {
   const c = useContext(Active),
     { lessons, chapters, grid: pattern, progression: startingChords } = c,
-    te = c.id !== "m8";
+    usesSessionPanel = c.id !== "m8";
   const [current, select] = useStored("lesson", 0);
   const [progress, mark] = useStored<Dict<number>>("step", {});
   const [done, complete] = useStored<number[]>("complete", []);
@@ -396,7 +396,11 @@ function App() {
     }
   }, [c, grid, chords]);
   const cursor = useSketchCursor();
-  const [draft, saveDraft] = useStored("sketch", emptySketch, !te);
+  const [draft, saveDraft] = useStored(
+    "sketch",
+    emptySketch,
+    !usesSessionPanel,
+  );
   const [zoomM8, setZoomM8] = useState<M8Panel>("M8");
   const [volume, setVolume] = useStored("volume", 0.55);
   const [large, setLarge] = useStored("largeType", false);
@@ -465,7 +469,9 @@ function App() {
     if (
       current === lessons.length - 1 ||
       lesson.title === "Render Night Drive" ||
-      (te && lesson.group === 3 && lessons[current + 1]?.group === 4)
+      (usesSessionPanel &&
+        lesson.group === 3 &&
+        lessons[current + 1]?.group === 4)
     ) {
       player.stop();
       show("complete");
@@ -741,7 +747,9 @@ function App() {
             <Hero
               player={player}
               project={
-                !te && lesson.group === chapters.length - 1 ? draft : undefined
+                !usesSessionPanel && lesson.group === chapters.length - 1
+                  ? draft
+                  : undefined
               }
               answer={cursor.answer}
               solo={cursor.solo}
@@ -803,7 +811,7 @@ function App() {
                   <p>
                     <Copy>{step.body}</Copy>
                   </p>
-                  {te ? (
+                  {usesSessionPanel ? (
                     <Sequence value={step.keys} />
                   ) : (
                     step.keys && <Keys value={step.keys} />
@@ -844,11 +852,15 @@ function App() {
                   <BookOpen size={14} /> Manual{" "}
                   {source && (
                     <a href={source} target="_blank" rel="noreferrer">
-                      {c.id === "field"
-                        ? "p. " + source.split("=")[1]
-                        : te
-                          ? source.split("/").pop()?.replaceAll("-", " ")
-                          : "Firmware notes"}{" "}
+                      {c.id === "mpc"
+                        ? source.includes("#page=")
+                          ? "p. " + (Number(source.split("#page=")[1]) - 12)
+                          : "OS addenda"
+                        : c.id === "field" || c.id === "digitakt"
+                          ? "p. " + source.split("=")[1]
+                          : usesSessionPanel
+                            ? source.split("/").pop()?.replaceAll("-", " ")
+                            : "Firmware notes"}{" "}
                       ↗
                     </a>
                   )}
@@ -869,7 +881,7 @@ function App() {
                   )}
                 </div>
               </article>
-              {te ? (
+              {usesSessionPanel ? (
                 <SessionPanel
                   key={current + "-" + n}
                   c={c}
@@ -903,7 +915,7 @@ function App() {
             </div>
           </div>
         ) : page === "Playground" ? (
-          te ? (
+          usesSessionPanel ? (
             <Workshop {...{ c, grid, setGrid, chords, setChords, player }} />
           ) : (
             <Practice
@@ -915,7 +927,7 @@ function App() {
             />
           )
         ) : page === "Reference" ? (
-          te ? (
+          usesSessionPanel ? (
             <Index c={c} open={open} />
           ) : (
             <Reference key={tab} initial={tab} open={open} />
@@ -1001,7 +1013,7 @@ function App() {
           {popup === "courses" ? (
             <CourseList active={c} close={() => show(null)} />
           ) : popup === "zoom" ? (
-            te ? (
+            usesSessionPanel ? (
               <SessionPanel
                 startMusic={zoomMusic}
                 c={c}
@@ -1023,7 +1035,7 @@ function App() {
           ) : popup === "note" ? (
             noteEditor
           ) : popup === "sources" ? (
-            te ? (
+            usesSessionPanel ? (
               <Guides c={c} />
             ) : (
               <Sources />
@@ -1052,10 +1064,10 @@ function App() {
                 />
               </label>
               <p>
-                Follow along on your {te ? c.name : "M8 Model:02"}. The diagram
-                illustrates each step. Audio is synthesized in your browser and
-                approximates the arrangement. Nothing is sent to your
-                instrument.
+                Follow along on your {usesSessionPanel ? c.name : "M8 Model:02"}
+                . The diagram illustrates each step. Audio is synthesized in
+                your browser and approximates the arrangement. Nothing is sent
+                to your instrument.
               </p>
               <button className="soft" onClick={() => show("sources")}>
                 Manual & firmware <ChevronRight size={15} />
@@ -1087,7 +1099,7 @@ function App() {
               <Sparkles size={30} />
               <h2>
                 {current === lessons.length - 1
-                  ? te
+                  ? usesSessionPanel
                     ? "Keep creating"
                     : "Your own single"
                   : c.song + " is yours"}
@@ -1095,7 +1107,7 @@ function App() {
               <p>
                 {done.length} of {lessons.length} lessons complete.{" "}
                 {current === lessons.length - 1
-                  ? !te
+                  ? !usesSessionPanel
                     ? "Keep the render and bundle together. Visit your Notebook for the decisions you want to carry into the next track."
                     : "Revisit your bookmarked ideas and take one into a new song."
                   : "Your first arrangement has a beginning, a lift and a landing. Explore the extra studio sessions for your next song."}
@@ -1110,7 +1122,7 @@ function App() {
               >
                 {current === lessons.length - 1
                   ? "Notebook"
-                  : te
+                  : usesSessionPanel
                     ? "Try a remix"
                     : "Explore sound design"}
                 <ArrowRight size={16} />

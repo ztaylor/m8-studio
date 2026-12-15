@@ -1,8 +1,16 @@
 import type { Instrument } from "./session";
+import {
+  mpcControls,
+  digitaktControls,
+  samplerLabels,
+  modeNames,
+} from "./panel.ts";
 export const banks: Record<
   Exclude<Instrument, "m8">,
   Record<string, string>
 > = {
+  mpc: mpcControls,
+  digitakt: digitaktControls,
   field: {
     SYNTH:
       "Play pitched sounds. T1 opens the engine, T2 the envelope, T3 effects and T4 modulation.",
@@ -167,6 +175,13 @@ const labels: Record<string, string> = {
 };
 export function controlName(id: DeviceId, k: string) {
   const n = Number(k.slice(1));
+  if (id === "mpc" || id === "digitakt") {
+    if (id === "mpc" && /^N\d$/.test(k))
+      return n ? k[1] + " " + modeNames[n] : "0";
+    if (/^P\d/.test(k)) return "Pad " + n;
+    if (/^T\d/.test(k)) return String(n);
+    return samplerLabels[id][k] || k;
+  }
   if (/^K\d$/.test(k)) return knobs[id][n - 1];
   if (/^S\d+$/.test(k)) return "Step " + n;
   if (/^P\d$/.test(k)) return "Pad " + n;
@@ -264,6 +279,7 @@ export const cueLabel = (id: DeviceId, group: string) =>
     .join("");
 export function hardwareKeys(id: DeviceId) {
   const base = Object.keys(banks[id]);
+  if (id === "mpc" || id === "digitakt") return base;
   const more =
     id === "ko"
       ? [...pads, "X", "Y", "MINUS", "PLUS", "SLIDE", "ERASE", "PADS", "NUM"]

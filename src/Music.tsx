@@ -2,6 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { hex, palette, scale, refNotes, leadSteps } from "./song";
 import type { Instrument } from "./session";
 import type { Player } from "./audio";
+import { scalePads } from "./samplers";
 import { pads } from "./hardware";
 
 const padDegrees = [6, 7, 8, 3, 4, 5, 0, 1, 2, -3, -2, -1];
@@ -54,6 +55,9 @@ export function MusicSession({ children }: { children: ReactNode }) {
   return <Phrase.Provider value={state}>{children}</Phrase.Provider>;
 }
 const advice = {
+  mpc: "For an A sample, choose 16 LEVELS → NOTE VAR → TUNING with original pad 1. The natural-minor pads are 1, 3, 4, 6, 8, 9, 11, 13. Shift every pitched sample together to move the key.",
+  digitakt:
+    "For the A4 sample set SRC TUNE to +3 first. Hold FUNC + TRK, choose the root above, Aeolian and KB FOLD on. Trigs 9–16 cover one octave. A single audio track plays one note at a time.",
   field:
     "Find A between the second and third keys of a black group of three. Play the shapes in Synth. To transpose a take without changing its speed, replay the part in the new key.",
   xy: "Start on the third natural key, A. Use Brain for a key-aware shift on routed tracks. SHIFT + plus or minus moves a synth sequence by an octave.",
@@ -132,10 +136,12 @@ export function Music({
     const v = name(degree(d));
     return (
       <button
-        key={d}
+        key={label ?? d}
         style={position && { left: position.left, width: position.width }}
         aria-label={
-          (label ? "Pad " + label + " · " : "Choose ") +
+          (label
+            ? (id === "digitakt" ? "Trig " : "Pad ") + label + " · "
+            : "Choose ") +
           v +
           (d === 7 && !label ? " high" : "")
         }
@@ -260,7 +266,24 @@ export function Music({
           </button>
         ))}
       </div>
-      {id === "ko" ? (
+      {id === "digitakt" || id === "mpc" ? (
+        <>
+          <p>
+            {id === "mpc"
+              ? "16 Levels · original pad 1 · shaded pads are outside the scale"
+              : "KB Fold on · start at trig 9 · top row continues one octave up"}
+          </p>
+          <div className={"minor-pads " + id + "-degrees"}>
+            {scalePads(id).map(({ label, degree }) =>
+              degree < 0 ? (
+                <span key={label}>{label}</span>
+              ) : (
+                key(degree, label)
+              ),
+            )}
+          </div>
+        </>
+      ) : id === "ko" ? (
         <div className="minor-pads">
           {padDegrees.map((d, i) =>
             key(

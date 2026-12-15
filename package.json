@@ -1,6 +1,6 @@
 {
   "name": "pocket-tracks",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -33,7 +33,7 @@
   "engines": {
     "node": ">=24"
   },
-  "description": "An interactive songwriting course and practice playground for the Dirtywave M8, OP-1 field, OP-XY and K.O. II.",
+  "description": "An interactive songwriting course and practice playground for the Dirtywave M8, OP-1 field, OP-XY, K.O. II, MPC2000 and Digitakt I.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ztaylor/pocket-tracks.git"

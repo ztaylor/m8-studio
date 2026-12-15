@@ -67,6 +67,70 @@ function synth(
     return f;
   }
   const f = hz(n);
+  if (style === "mpc" || style === "digitakt") {
+    const dub = style === "digitakt";
+    if (tr === 0) {
+      tone(
+        envelope(out, 0.8, dub ? 0.55 : 0.37, 0.001, 0.027),
+        "sine",
+        dub ? 175 : 133,
+        0.55,
+        dub ? 49 : 59,
+      );
+      tone(envelope(out, 0.21, 0.039, 0.001), "triangle", 1150, 0.045, 80);
+    } else if (tr === 1 || tr === 2) {
+      const sn = tr === 1;
+      const src = ctx.createBufferSource();
+      src.buffer = noise;
+      src.connect(
+        filter(
+          envelope(
+            out,
+            sn ? 0.66 : 0.29,
+            sn ? 0.29 : dub ? 0.2 : 0.112,
+            0.001,
+            sn ? 0.026 : 0.003,
+          ),
+          sn ? "bandpass" : "highpass",
+          sn ? (dub ? 3300 : 1950) : 6500,
+        ),
+      );
+      src.start(t);
+      src.stop(t + 0.32);
+      if (sn) tone(envelope(out, 0.34, 0.168), "triangle", 221, 0.18, 167);
+    } else if (tr === 3) {
+      const a = envelope(out, 0.31, dub ? 0.29 : 0.53, 0.008, 0.082);
+      tone(a, "sine", f, 0.54);
+      tone(
+        filter(a, "lowpass", 530, 170),
+        dub ? "sawtooth" : "triangle",
+        f,
+        0.54,
+      );
+    } else if (tr === 4) {
+      for (const v of intervals) {
+        const p = hz(n + v);
+        const a = envelope(out, 0.125, dub ? 0.33 : 0.79, 0.004, 0.043);
+        tone(
+          filter(a, "lowpass", dub ? 2300 : 1450, dub ? 360 : 690),
+          dub ? "sawtooth" : "triangle",
+          p,
+          dub ? 0.34 : 0.8,
+        );
+        tone(a, "sine", p * 1.003, dub ? 0.34 : 0.8);
+        tone(envelope(out, 0.044, 0.165), "sine", p * 3.99, 0.17);
+      }
+    } else {
+      tone(
+        envelope(out, 0.23, 0.41, 0.009, 0.028),
+        dub ? "sine" : "triangle",
+        f,
+        0.42,
+      );
+      tone(envelope(out, 0.065, 0.12), "sine", f * (dub ? 2.997 : 2.005), 0.13);
+    }
+    return;
+  }
   if (style === "ko") {
     // The EP study uses original synthesized sounds. Give offbeat hats a
     // lighter touch, and leave space between the pickup and the next kick.
@@ -291,11 +355,15 @@ export function usePlayer(volume: number) {
       wet.gain.value =
         which === "ear"
           ? 0
-          : settings.style === "field"
-            ? 0.54
-            : settings.style === "ko"
-              ? 0.12
-              : 0.29;
+          : settings.style === "digitakt"
+            ? 0.43
+            : settings.style === "mpc"
+              ? 0.07
+              : settings.style === "field"
+                ? 0.54
+                : settings.style === "ko"
+                  ? 0.12
+                  : 0.29;
       lead.connect(delay);
       lead.connect(bus);
       delay.connect(wet);
@@ -344,7 +412,11 @@ export function usePlayer(volume: number) {
               voices[i]?.gain.setTargetAtTime(0, when, 0.004);
             if (val && !muted.includes(i)) {
               const voice = c.createGain();
-              voice.connect(i === 5 ? lead : bus);
+              voice.connect(
+                i === 5 || (i === 4 && settings.style === "digitakt")
+                  ? lead
+                  : bus,
+              );
               voices[i] = voice;
               synth(
                 c,

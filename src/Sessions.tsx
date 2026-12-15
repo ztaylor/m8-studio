@@ -1,3 +1,4 @@
+import { stepPosition } from "./samplers";
 import { Music } from "./Music";
 import { padVoicing } from "./song";
 import { Controls } from "./Controls";
@@ -99,15 +100,29 @@ export function Guides({ c }: { c: Course }) {
       </p>
       <p>
         <a href={c.guide} target="_blank" rel="noreferrer">
-          Teenage Engineering · {c.name} guide ↗
+          {c.id === "mpc"
+            ? "Akai · MPC2000 Operator’s Manual (mirror)"
+            : c.id === "digitakt"
+              ? "Elektron · Digitakt User Manual"
+              : "Teenage Engineering · " + c.name + " guide"}{" "}
+          ↗
         </a>
       </p>
       <a
-        href={"https://teenage.engineering/downloads/" + c.firmware}
+        href={
+          c.firmware.startsWith("https:")
+            ? c.firmware
+            : "https://teenage.engineering/downloads/" + c.firmware
+        }
         target="_blank"
         rel="noreferrer"
       >
-        Firmware notes · OS {c.os} ↗
+        {c.id === "mpc"
+          ? "MPC-Tutor archive · original manual and OS " +
+            c.os +
+            " supplements"
+          : "Firmware notes · OS " + c.os}{" "}
+        ↗
       </a>
       <p>
         In the steps, + means hold together, → means do in order. Steps count
@@ -234,7 +249,7 @@ const counter = (i: number) =>
 const laneColor = (c: Course, i: number) =>
   c.id === "field"
     ? ["#72bbff", "#e6bb79", "#bdcadf", "#ff8952"][i]
-    : colors[[0, 3, 4, 5][i]];
+    : colors[c.layers[i][1][0]];
 const blank = () => Array(16).fill(0);
 function audition(
   player: Player,
@@ -242,6 +257,7 @@ function audition(
   n: number,
   c?: Course,
   offset = 0,
+  bar = 0,
 ) {
   const grid = refNotes.map(blank);
   grid[tr][offset] = n;
@@ -254,7 +270,7 @@ function audition(
       swing: 0,
       tempo: c?.tempo ?? 115,
     },
-    offset,
+    bar * 16 + offset,
   );
 }
 function PianoKeys({
@@ -309,7 +325,61 @@ function Transport({
     </button>
   );
 }
-export type PanelView = "hardware" | "minor" | "score";
+function Samples({ c, player }: { c: Course; player: Player }) {
+  const [last, choose] = useState(-1);
+  const sounds = [
+    "Kick",
+    "Snare",
+    "Hat",
+    "A2 Bass",
+    ...c.progression.map((v) => palette[v].name),
+    "A4 Lead",
+  ];
+  function hit(i: number) {
+    const grid = refNotes.map(blank);
+    const channel = i < 4 ? i : i === 8 ? 5 : 4;
+    grid[channel][0] = refNotes[channel];
+    player.play("ear", {
+      ...score(c),
+      grid,
+      chords: [c.progression[channel === 4 ? i - 4 : 0]],
+      swing: 0,
+    });
+    choose(i);
+  }
+  return (
+    <div className="sample-deck">
+      <h3>Sample the one-shots</h3>
+      <p>
+        Connect a line output to {c.id === "mpc" ? "RECORD IN L" : "INPUT L"}.
+        Start low. Silence notifications and arm your sampler, then tap a sound.
+      </p>
+      <div>
+        {sounds.map((sound, i) => (
+          <button
+            key={i}
+            onClick={() => hit(i)}
+            className={last === i && player.mode === "ear" ? "played" : ""}
+          >
+            <small>
+              {c.id === "mpc"
+                ? "A0" + (i + 1)
+                : "T" + (i < 4 ? i + 1 : i === 8 ? 6 : 5)}
+            </small>
+            {sound}
+          </button>
+        ))}
+      </div>
+      <p>
+        Original mono sounds · dry · under one second each.{" "}
+        {c.id === "mpc"
+          ? "Numbers match Bank A with 16 Levels off."
+          : "Four different samples share T5 via sample locks."}
+      </p>
+    </div>
+  );
+}
+export type PanelView = "samples" | "hardware" | "minor" | "score";
 export function SessionPanel({
   c,
   step,
@@ -347,6 +417,7 @@ export function SessionPanel({
               : [];
 
   const [display, setDisplay] = useState(startMusic ?? "hardware");
+  const sampler = c.id === "mpc" || c.id === "digitakt" ? c.id : null;
   const controls = display === "hardware";
   const guide = display === "minor";
   function change(view: PanelView) {
@@ -356,6 +427,7 @@ export function SessionPanel({
   const mix = score(c);
   const live = player.mode === "lesson",
     running = live || player.mode === "song" || player.mode === "chords";
+  const stepIndex = running ? player.step % 16 : pos;
   const column = running ? Math.floor(player.step / 16) % 4 : bar;
   const chord = palette[c.progression[column]];
   const scene = player.mode === "song" ? Math.floor(player.step / 64) : bar;
@@ -390,7 +462,7 @@ export function SessionPanel({
   return (
     <section className={"desk " + (expanded ? "big" : "")}>
       <div className="desk-top">
-        <div className="desk-tabs">
+        <div className={"desk-tabs" + (sampler ? " sampler-tabs" : "")}>
           <button aria-pressed={controls} onClick={() => change("hardware")}>
             Hardware
           </button>
@@ -403,6 +475,14 @@ export function SessionPanel({
           <button aria-pressed={guide} onClick={() => change("minor")}>
             A minor
           </button>
+          {sampler && (
+            <button
+              aria-pressed={display === "samples"}
+              onClick={() => change("samples")}
+            >
+              Samples
+            </button>
+          )}
         </div>
         <button
           className="icon-btn"
@@ -414,10 +494,16 @@ export function SessionPanel({
       </div>
       <div className={"desk-display" + (controls ? " hardware-display" : "")}>
         <div className="readout">
-          <b>{controls || guide ? c.name : c.song + " · example"}</b>
+          <b>
+            {controls || guide || display === "samples"
+              ? c.name
+              : c.song + " · example"}
+          </b>
           <span>{c.tempo} BPM</span>
         </div>
-        {guide ? (
+        {display === "samples" ? (
+          <Samples c={c} player={player} />
+        ) : guide ? (
           <Music id={c.id} player={player} tempo={c.tempo} />
         ) : controls ? (
           <Controls
@@ -431,9 +517,11 @@ export function SessionPanel({
             <div className="lane-grid">
               <div>
                 {(form
-                  ? c.id === "field"
-                    ? [1, 2, 3, 4, 5, 6]
-                    : [1, 2, 3, 4, 5, 4]
+                  ? c.id === "mpc"
+                    ? ["02", "03", "01", "04", "01", "02"]
+                    : c.id === "field" || c.id === "digitakt"
+                      ? [1, 2, 3, 4, 5, 6]
+                      : [1, 2, 3, 4, 5, 4]
                   : c.progression.map((v) => palette[v].name)
                 ).map((v, i) => (
                   <span key={i}>{v}</span>
@@ -474,7 +562,11 @@ export function SessionPanel({
                     ? "Scene × 4 positions"
                     : c.id === "field"
                       ? "Lap"
-                      : "Scene") + " · 4 bars per column"
+                      : c.id === "mpc"
+                        ? "Sequence"
+                        : c.id === "digitakt"
+                          ? "Song row"
+                          : "Scene") + " · 4 bars per column"
                 : "TAP A LAYER TO SOLO"}
             </p>
           </>
@@ -552,6 +644,25 @@ export function SessionPanel({
           </div>
         ) : (
           <>
+            {sampler && (
+              <div className="score-bars">
+                {c.progression.map((v, i) => (
+                  <button
+                    key={i}
+                    aria-pressed={column === i}
+                    onClick={() => {
+                      player.stop();
+                      setBar(i);
+                    }}
+                  >
+                    <small>
+                      {c.id === "mpc" ? "Bar" : "Page"} {i + 1}
+                    </small>
+                    {palette[v].name}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="rhythm">
               {channels.map((i) => (
                 <div key={i}>
@@ -570,7 +681,10 @@ export function SessionPanel({
                       style={{ background: v ? colors[i] : undefined }}
                       onClick={() => {
                         locate(j);
-                        if (v) audition(player, i, v, c, j);
+                        if (v) {
+                          setBar(column);
+                          audition(player, i, v, c, j, sampler ? column : 0);
+                        }
                       }}
                     >
                       {v && i === 5
@@ -592,12 +706,29 @@ export function SessionPanel({
               </div>
             </div>
             <p>
-              {c.layers[row][0]} ·{" "}
+              {c.id === "digitakt"
+                ? f === "beat"
+                  ? "T1–3 Kit"
+                  : c.layers[channels[0]][0]
+                : c.layers[row][0]}{" "}
+              ·{" "}
               {c.id === "ko"
                 ? counter(running ? player.step % 16 : pos)
                 : "STEP " + ((running ? player.step % 16 : pos) + 1)}
             </p>
-            {channels.length === 1 && (
+            {sampler && (
+              <p className="step-position">
+                {stepPosition(
+                  sampler,
+                  column,
+                  stepIndex,
+                  c.grid,
+                  c.progression,
+                  f,
+                )}
+              </p>
+            )}
+            {!sampler && channels.length === 1 && (
               <div className="note-strip">
                 {f === "bass"
                   ? c.progression
@@ -615,7 +746,7 @@ export function SessionPanel({
           </>
         )}
       </div>
-      {!guide && (
+      {!guide && display !== "samples" && (
         <div className="desk-bottom">
           <Transport
             active={form ? player.mode === "song" : live}
@@ -821,7 +952,11 @@ export function Workshop({
             ? "Play the rhythm by hand on tape. The three drum rows share T3. Try voicing one note an octave lower for a smoother change."
             : c.id === "xy"
               ? "Use normal scale for drums, bass and pluck. On track 7 at 4× step duration, place the four chord shapes on 1, 5, 9 and 13."
-              : "Each block of four steps is a beat. Step 7 reads 1.2.3. To play different chords per bar, extend B and C to four bars. Am uses C E G above the bass for Am7. The Chops row stands in for your samples."}
+              : c.id === "mpc"
+                ? "Each step is 24 clocks. Repeat the rhythm over four bars. Pick the matching bass pad in 16 Levels and a sampled chord for each bar. New chord choices need new samples."
+                : c.id === "digitakt"
+                  ? "Copy the rhythm across four pages. Set T4 NOTE and T5 sample locks for each bar. Capture any new chord shapes first."
+                  : "Each block of four steps is a beat. Step 7 reads 1.2.3. To play different chords per bar, extend B and C to four bars. Am uses C E G above the bass for Am7. The Chops row stands in for your samples."}
         </p>
       </div>
     </div>

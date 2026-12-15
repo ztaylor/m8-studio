@@ -1,3 +1,4 @@
+import { SamplerPanel } from "./SamplerPanel";
 import { useId, useState, type ReactNode } from "react";
 import {
   controlName,
@@ -686,8 +687,18 @@ export function Controls({
   );
   const drawing = (
     <svg
-      className={ko ? "ep133" : "op"}
-      viewBox={ko ? "-3 0 470 634" : "-5 -5 893 330"}
+      className={
+        id === "mpc" || id === "digitakt" ? "sampler" : ko ? "ep133" : "op"
+      }
+      viewBox={
+        id === "mpc"
+          ? "-3 -3 706 594"
+          : id === "digitakt"
+            ? "-3 -3 606 504"
+            : ko
+              ? "-3 0 470 634"
+              : "-5 -5 893 330"
+      }
       role="group"
       aria-label={id + " interactive hardware"}
     >
@@ -718,7 +729,19 @@ export function Controls({
           />
         </pattern>
       </defs>
-      {ko ? ep : op}
+      {id === "mpc" || id === "digitakt" ? (
+        <SamplerPanel
+          id={id}
+          button={button}
+          fill={fill}
+          title={title}
+          tempo={tempo}
+        />
+      ) : ko ? (
+        ep
+      ) : (
+        op
+      )}
     </svg>
   );
   if (cue === undefined)

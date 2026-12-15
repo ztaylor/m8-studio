@@ -1,3 +1,5 @@
+import { mpc } from "./mpc.ts";
+import { digitakt } from "./digitakt.ts";
 import { field } from "./field.ts";
 import { xy } from "./xy.ts";
 import { ko } from "./ko.ts";
@@ -22,7 +24,7 @@ const m8: Setup = {
   grid: pattern,
   chapters,
 };
-export const catalog = [m8, field, xy, ko].map((c) => ({
+export const catalog = [m8, field, xy, ko, mpc, digitakt].map((c) => ({
   ...c,
   lessons: c.chapters.flatMap((chapter, group) =>
     chapter.lessons.map((lesson) => ({ ...lesson, group })),

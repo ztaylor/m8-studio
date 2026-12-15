@@ -1098,3 +1098,112 @@
 .outline .lesson-link {
   scroll-margin-block: 38px;
 }
+.mpc {
+  --art: url("/mpc.webp");
+}
+.digitakt {
+  --art: url("/digitakt.webp");
+}
+.control-map .sampler {
+  width: min(100%, 386px);
+}
+.big .control-map .sampler {
+  width: min(100%, max(415px, 64vh));
+}
+.desk.big:has(.sampler) {
+  width: min(760px, 94vw);
+}
+.sampler-tabs {
+  flex-wrap: wrap;
+}
+.sampler-tabs button {
+  padding: 8px 7px;
+}
+.sample-deck {
+  padding: 8px 5px;
+  text-align: left;
+}
+.sample-deck h3 {
+  font: 600 18px var(--title);
+  margin: 0 0 10px;
+}
+.sample-deck > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 16px auto;
+}
+.sample-deck button {
+  border-radius: 9px;
+  border: 1px solid #505168;
+  background: linear-gradient(#343449, #232435);
+  color: white;
+  min-height: 65px;
+  font-size: 14px;
+  font-weight: 650;
+  box-shadow: 0 3px #070913;
+}
+.sample-deck button small {
+  display: block;
+  font: 11px var(--mono);
+  color: var(--mint);
+  margin-bottom: 4px;
+}
+.sample-deck button:hover,
+.sample-deck button.played {
+  border-color: var(--mint);
+  background: #16423c;
+}
+.music-lab .mpc-degrees {
+  width: min(100%, 290px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.music-lab .digitakt-degrees {
+  width: min(100%, 490px);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.music-lab .mpc-degrees button,
+.music-lab .digitakt-degrees button {
+  padding: 5px 0;
+  min-height: 44px;
+}
+.mpc-degrees span {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: #1a1e2a;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.score-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.score-bars button {
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 0;
+  background: #222637;
+  border-radius: 6px;
+}
+.score-bars small {
+  font-size: 10px;
+}
+.score-bars [aria-pressed="true"] {
+  color: var(--mint);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.desk-display p.step-position {
+  font-size: 13px;
+  color: var(--mint);
+  text-transform: none;
+}
+.desk-display .sample-deck p {
+  font:
+    13px/1.45 "Inter Variable",
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+}

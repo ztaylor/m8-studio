@@ -178,7 +178,13 @@ export function CourseChooser({
                   <InstrumentArt course={c} />
                   <div className="instrument-label">
                     <span className="maker">
-                      {c.id === "m8" ? "Dirtywave" : "Teenage Engineering"}
+                      {c.id === "m8"
+                        ? "Dirtywave"
+                        : c.id === "mpc"
+                          ? "Akai"
+                          : c.id === "digitakt"
+                            ? "Elektron"
+                            : "Teenage Engineering"}
                     </span>
                     <h2>
                       {title}

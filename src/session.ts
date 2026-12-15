@@ -2,7 +2,7 @@ import type { Lesson } from "./course.ts";
 import { refNotes } from "./song.ts";
 export const fieldManual =
   "https://assets.teenage.engineering/_img/69f248938d433104c4dd1846_original.pdf#page=";
-export type Instrument = "m8" | "field" | "xy" | "ko";
+export type Instrument = "m8" | "field" | "xy" | "ko" | "mpc" | "digitakt";
 export type Setup = {
   id: Instrument;
   name: string;
