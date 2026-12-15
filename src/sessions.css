@@ -7,18 +7,54 @@
   width: 31px;
 }
 .switcher {
-  background: #6bf1d10c;
-  border: 1px solid #6bf1d14d;
+  background: #193335;
+  border: 1px solid #3b7771;
   border-radius: 9px;
-  height: 36px;
-  padding: 0 13px;
+  height: 38px;
+  padding: 0 12px;
   color: var(--mint);
   font-size: 13px;
   font-weight: 650;
   white-space: nowrap;
+  gap: 8px;
+}
+.context-instrument {
+  display: none;
+}
+.switcher span {
+  padding-left: 10px;
+  border-left: 1px solid #6bf1d14d;
+  color: #edfdf8;
 }
 .switcher:hover {
-  background: #6bf1d11f;
+  background: #28504e;
+  border-color: var(--mint);
+}
+.all-courses {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 8px auto;
+  font-weight: 600;
+  font-size: 14px;
+}
+@media (min-width: 701px) and (max-width: 1040px), (max-width: 540px) {
+  .switcher span {
+    display: none;
+  }
+  .tag .context-instrument {
+    display: inline;
+  }
+}
+@media (max-width: 360px) {
+  .switcher {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .switcher svg:first-child {
+    display: none;
+  }
 }
 .m8 {
   --art: url("/night-drive.webp");
@@ -493,7 +529,7 @@
     font-size: 9px;
   }
 }
-@media (min-width: 701px) and (max-width: 820px), (max-width: 430px) {
+@media (min-width: 701px) and (max-width: 820px), (max-width: 457px) {
   .brand span {
     display: none;
   }

@@ -42,6 +42,53 @@ try {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const click = (name) => button(name).click();
   const h1 = page.locator("h1");
+  const home = page.getByRole("link", { name: "Pocket Tracks home" });
+  const courseLink = (id) => page.locator('.course-link[href="#' + id + '"]');
+  await expect(h1).toHaveText("Choose your course.");
+  await expect(page.locator(".course-card")).toHaveCount(catalog.length);
+  await page.evaluate(() => document.fonts.ready);
+  for (const c of catalog) {
+    const link = courseLink(c.id);
+    await expect(link).toContainText(c.lessons.length + " lessons");
+    await expect(link).toBeInViewport({ ratio: 1 });
+    await expect(link.locator('button,[tabindex="0"]')).toHaveCount(0);
+    await click("Preview " + c.song);
+    await page.waitForFunction(() => window.sounding?.());
+    await expect(button("Stop " + c.song)).toBeVisible();
+    await expect(page.locator(".course-card.is-playing")).toHaveCount(1);
+  }
+  await click("Stop Sun Cut");
+  await expect(page.locator(".course-card.is-playing")).toHaveCount(0);
+  await page.getByLabel("Preview volume").fill("0.4");
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 768 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    for (const card of await page.locator(".course-card").all()) {
+      expect(
+        await card.evaluate(
+          (el) =>
+            el.querySelector(".course-action").getBoundingClientRect().top -
+            el.querySelector(".lesson-count").getBoundingClientRect().bottom,
+        ),
+      ).toBeGreaterThanOrEqual(12);
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await courseLink("ko").click();
+  await expect(h1).toHaveText(catalog[3].lessons[0].title);
+  await page.goBack();
+  await expect(h1).toHaveText("Choose your course.");
+  await page.goForward();
+  await expect(h1).toHaveText(catalog[3].lessons[0].title);
+  await home.click();
+  await expect(courseLink("m8")).toBeVisible();
+  await page.goto(url + "#m8");
+  await expect(button("Switch course")).toContainText("Switch course");
+  await click("Settings");
+  await expect(page.getByLabel("Preview volume")).toHaveValue("0.4");
+  await click("Close");
   await expect(h1).toHaveText(lessons[0].title);
   await expect(button("Next step")).toBeInViewport();
   // Catch missing subpath assets and accidental network dependencies offline.
@@ -119,6 +166,10 @@ try {
   await page.getByRole("textbox").fill("Try 90 bpm");
   await click("Done");
   await click("Next step");
+  await home.click();
+  await page.reload();
+  await expect(courseLink("m8")).toContainText("Resume");
+  await page.locator(".resume-course").click();
   await page.reload();
   await expect(page.locator("article h2")).toHaveText(
     lessons[0].steps[1].title,
@@ -262,6 +313,12 @@ try {
   await expect(button("Copy A to B")).toBeVisible();
   await expect(button("Draft row B")).not.toContainText("E-5");
   await click("M8");
+  await click("Switch course");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator(".cover[aria-current=true]")).toHaveText(
+    /Dirtywave M8/,
+  );
+  await page.keyboard.press("Escape");
   await click("Course outline");
   await expect(page.locator("aside")).toBeVisible();
   await click("Close navigation");
@@ -281,7 +338,7 @@ try {
     );
   });
   for (const c of catalog.slice(1)) {
-    await click("Choose instrument");
+    await click("Switch course");
     await click(c.name);
     await expect(h1).toHaveText(c.lessons[0].title);
     await expect(page.locator(".course-progress")).toContainText("0 of");
@@ -437,11 +494,22 @@ try {
         " steps, playback, controls, edits and resume.",
     );
   }
-  await click("Choose instrument");
+  await click("Switch course");
   await click("Dirtywave M8");
   await expect(page.locator(".course-progress")).toContainText("100%");
   await click("Notebook");
   await expect(page.getByRole("textbox")).toHaveValue("Try 90 bpm");
+  await click("Switch course");
+  await page.getByRole("link", { name: "Open course library" }).click();
+  await expect(h1).toHaveText("Choose your course.");
+  await expect(page.locator(".course-action")).toHaveText(
+    catalog.map(() => "Review course"),
+  );
+  await page.goto(url + "#unknown");
+  await expect(h1).toHaveText("Choose your course.");
+  console.log(
+    "Landing page, all four previews, direct links, switcher, history and course progress passed.",
+  );
   expect(errors).toEqual([]);
   console.log(
     "Playground, FX search, hex, keyboard search, track preview and 390px checks passed. No runtime or request errors.",

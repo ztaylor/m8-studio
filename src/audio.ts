@@ -251,7 +251,13 @@ export function usePlayer(volume: number) {
   }, [volume]);
   function play(which: AudioMode, settings: Mix = original, offset = 0) {
     stop();
-    if (mode === which && which !== "ear") return;
+    // A preview for another instrument replaces the current one in a single click.
+    if (
+      mode === which &&
+      which !== "ear" &&
+      (which !== "song" || mix.current.style === settings.style)
+    )
+      return;
     setError("");
     try {
       const c = (context.current ??= new AudioContext());

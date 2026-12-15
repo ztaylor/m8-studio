@@ -26,7 +26,7 @@ import {
 } from "./song";
 import type { Step } from "./course";
 
-function completed(c: Course) {
+export function completed(c: Course) {
   try {
     return (
       JSON.parse(localStorage.getItem(prefix(c.id) + "complete") || "[]")
@@ -53,7 +53,6 @@ export function CourseList({
           className={"cover " + c.id}
           onClick={() => {
             close();
-            if (!location.hash) history.replaceState(null, "", "#" + active.id);
             location.hash = c.id;
           }}
         >
@@ -70,6 +69,9 @@ export function CourseList({
           {c === active ? <Check /> : <ChevronRight />}
         </button>
       ))}
+      <a href="#" className="all-courses" onClick={close}>
+        Open course library <ArrowRight size={16} />
+      </a>
     </div>
   );
 }

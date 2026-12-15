@@ -86,7 +86,7 @@ export function Controls({
   title,
 }: {
   id: DeviceId;
-  cue: string;
+  cue?: string;
   tempo: number;
   title: string;
 }) {
@@ -95,7 +95,7 @@ export function Controls({
   const uid = useId();
   const ko = id === "ko",
     xy = id === "xy";
-  const stages = gestures(cue);
+  const stages = cue ? gestures(cue) : [];
   const hits = phase < 0 ? stages.flat() : stages[phase];
   const fill = (k: string) => "url(#" + uid + k + ")";
 
@@ -111,6 +111,12 @@ export function Controls({
     content: ReactNode,
     round = 5,
   ) => {
+    if (cue === undefined)
+      return (
+        <g key={k} transform={"translate(" + x + " " + y + ")"}>
+          {content}
+        </g>
+      );
     const lit = hits.includes(k),
       selected = chosen === k;
     const name = controlName(id, k);
@@ -678,43 +684,52 @@ export function Controls({
         ))}
     </>
   );
+  const drawing = (
+    <svg
+      className={ko ? "ep133" : "op"}
+      viewBox={ko ? "-3 0 470 634" : "-5 -5 893 330"}
+      role="group"
+      aria-label={id + " interactive hardware"}
+    >
+      <defs>
+        {Object.entries({
+          silver: ["#ececec", "#a9adb2"],
+          light: ["#fefdf9", "#c1bdb9"],
+          case: ["#343537", "#191a1e"],
+          dark: ["#4d4d50", "#17181a"],
+          glint: ["#ffffff42", "#00000030"],
+        }).map(([k, [a, b]]) => (
+          <linearGradient key={k} id={uid + k} x2=".2" y2="1">
+            <stop stopColor={a} />
+            <stop offset="1" stopColor={b} />
+          </linearGradient>
+        ))}
+        <pattern
+          id={uid + "holes"}
+          patternUnits="userSpaceOnUse"
+          width={ko ? 10 : 7}
+          height={ko ? 10 : 7}
+        >
+          <circle
+            cx={ko ? 5 : 3.5}
+            cy={ko ? 5 : 3.5}
+            r={ko ? 3.8 : 2.2}
+            fill="#08090b"
+          />
+        </pattern>
+      </defs>
+      {ko ? ep : op}
+    </svg>
+  );
+  if (cue === undefined)
+    return (
+      <div className="control-map" aria-hidden="true">
+        {drawing}
+      </div>
+    );
   return (
     <div className="control-map">
-      <svg
-        className={ko ? "ep133" : "op"}
-        viewBox={ko ? "-3 0 470 634" : "-5 -5 893 330"}
-        role="group"
-        aria-label={id + " interactive hardware"}
-      >
-        <defs>
-          {Object.entries({
-            silver: ["#ececec", "#a9adb2"],
-            light: ["#fefdf9", "#c1bdb9"],
-            case: ["#343537", "#191a1e"],
-            dark: ["#4d4d50", "#17181a"],
-            glint: ["#ffffff42", "#00000030"],
-          }).map(([k, [a, b]]) => (
-            <linearGradient key={k} id={uid + k} x2=".2" y2="1">
-              <stop stopColor={a} />
-              <stop offset="1" stopColor={b} />
-            </linearGradient>
-          ))}
-          <pattern
-            id={uid + "holes"}
-            patternUnits="userSpaceOnUse"
-            width={ko ? 10 : 7}
-            height={ko ? 10 : 7}
-          >
-            <circle
-              cx={ko ? 5 : 3.5}
-              cy={ko ? 5 : 3.5}
-              r={ko ? 3.8 : 2.2}
-              fill="#08090b"
-            />
-          </pattern>
-        </defs>
-        {ko ? ep : op}
-      </svg>
+      {drawing}
       <div className="cue-strip" aria-label="Highlight a gesture">
         {stages.length > 1 && (
           <button

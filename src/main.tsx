@@ -42,6 +42,7 @@ import {
   Sparkles,
   SlidersHorizontal,
   Layers3,
+  LayoutGrid,
   Drum,
   Piano,
   Radio,
@@ -79,6 +80,7 @@ import { Chords } from "./Chords";
 import markUrl from "./mark.svg?inline";
 import "./styles.css";
 import "./sessions.css";
+import { CourseChooser } from "./CourseChooser";
 
 type Page = "Learn" | "Playground" | "Reference" | "Notebook";
 type Popup =
@@ -176,6 +178,7 @@ function Hero({
               <i key={i} style={{ height: h }} />
             ))}
           </span>
+          <span className="context-instrument">{c.name} ·</span>
           {project ? "Independent project" : "Guided project"}
         </div>
         <div className="song-name">
@@ -650,14 +653,15 @@ function App() {
               {drawer ? <X size={21} /> : <Menu size={21} />}
             </button>
           )}
-          <button
+          <a
             className="brand"
-            onClick={() => navigate("Learn")}
+            href="#"
             aria-label="Pocket Tracks home"
+            title="Course library"
           >
             <img src={markUrl} alt="" />
             <span>Pocket Tracks</span>
-          </button>
+          </a>
           {isLearn && (
             <button
               aria-label="Toggle sidebar"
@@ -691,14 +695,16 @@ function App() {
         <div className="utilities">
           <button
             className="switcher"
-            aria-label="Choose instrument"
-            title="Switch instrument"
+            aria-label="Switch course"
+            title={"Switch course · " + c.name}
             aria-haspopup="dialog"
             onClick={() => {
               showDrawer(false);
               show("courses");
             }}
           >
+            <LayoutGrid size={16} />
+            Switch course
             <span>{c.id === "m8" ? "M8" : c.name}</span>
             <ChevronDown size={15} />
           </button>
@@ -980,7 +986,7 @@ function App() {
         <Modal
           title={
             {
-              courses: "Choose your instrument",
+              courses: "Switch course",
               search: "Search " + c.name,
               settings: "Trainer settings",
               note: "Lesson notes",
@@ -1120,11 +1126,11 @@ function App() {
   );
 }
 function currentCourse() {
-  let id = location.hash.slice(1);
-  try {
-    if (!id) id = localStorage.getItem("pocket-tracks:last") || "";
-  } catch {}
-  return catalog.find((item) => item.id === id) || catalog[0];
+  return catalog.find((item) => item.id === location.hash.slice(1));
+}
+function Home() {
+  const [volume, setVolume] = useStored("volume", 0.55);
+  return <CourseChooser volume={volume} setVolume={setVolume} />;
 }
 function Library() {
   const [course, choose] = useState(currentCourse);
@@ -1137,11 +1143,16 @@ function Library() {
     return () => window.removeEventListener("hashchange", update);
   }, []);
   useEffect(() => {
+    if (!course) {
+      document.title = "Pocket Tracks · Choose your course";
+      return;
+    }
     document.title = course.song + " · " + course.name + " · Pocket Tracks";
     try {
       localStorage.setItem("pocket-tracks:last", course.id);
     } catch {}
   }, [course]);
+  if (!course) return <Home />;
   return (
     <Active.Provider value={course}>
       <MusicSession key={course.id}>

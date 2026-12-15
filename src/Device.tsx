@@ -790,6 +790,64 @@ const positions: Record<string, number[]> = {
   SHIFT: [28, 83],
   PLAY: [48, 83],
 };
+export function M8Hardware({
+  step,
+  track = 0,
+  highlighted = "",
+  selected = "",
+  select,
+}: {
+  step: Step;
+  track?: number;
+  highlighted?: string;
+  selected?: string;
+  select?: (key: string) => void;
+}) {
+  return (
+    <div
+      className={
+        "hardware" + (highlighted.includes("TOUCH") ? " touch-hint" : "")
+      }
+    >
+      <Screen step={step} track={track} />
+      <span className="mic" />
+      <span className="m8-mark">
+        <i />
+        M8
+      </span>
+      <div className="vents" />
+      <div className="vents vent-r" />
+      {Object.entries(positions).map(([key, [x, y]]) => {
+        const Icon = arrows[key];
+        const style = { left: x + "%", top: y + "%" };
+        const label = Icon ? <Icon size="49%" strokeWidth={2.3} /> : key;
+        if (!select)
+          return (
+            <span key={key} className="hw-key" style={style}>
+              {label}
+            </span>
+          );
+        return (
+          <button
+            key={key}
+            className={
+              "hw-key " +
+              (highlighted.split(" ").includes(key) ? "lit " : "") +
+              (selected === key ? "pressed" : "")
+            }
+            style={style}
+            data-key={key}
+            aria-label={"Explain " + key}
+            aria-pressed={selected === key}
+            onClick={() => select(key === selected ? "" : key)}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 export type M8Panel = "M8" | "Sketch" | "A minor";
 export function Device({
   step,
@@ -872,40 +930,7 @@ export function Device({
         ) : step.view === "Arrangement" ? (
           <Arrangement />
         ) : (
-          <div
-            className={
-              "hardware" + (highlighted.includes("TOUCH") ? " touch-hint" : "")
-            }
-          >
-            <Screen step={step} track={track} />
-            <span className="mic" />
-            <span className="m8-mark">
-              <i />
-              M8
-            </span>
-            <div className="vents" />
-            <div className="vents vent-r" />
-            {Object.entries(positions).map(([key, [x, y]]) => {
-              const Icon = arrows[key];
-              return (
-                <button
-                  key={key}
-                  className={
-                    "hw-key " +
-                    (highlighted.split(" ").includes(key) ? "lit " : "") +
-                    (selected === key ? "pressed" : "")
-                  }
-                  style={{ left: x + "%", top: y + "%" }}
-                  data-key={key}
-                  aria-label={"Explain " + key}
-                  aria-pressed={selected === key}
-                  onClick={() => select(key === selected ? "" : key)}
-                >
-                  {Icon ? <Icon size="49%" strokeWidth={2.3} /> : key}
-                </button>
-              );
-            })}
-          </div>
+          <M8Hardware {...{ step, track, highlighted, selected, select }} />
         )}
       </div>
       {instrument && !showMap && groups.length > 1 && (

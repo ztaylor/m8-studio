@@ -1,0 +1,519 @@
+/* Course library */
+.chooser {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse 85% 65% at 50% -20%, #29284366, transparent),
+    var(--bg);
+}
+.chooser-width {
+  width: min(1180px, 92%);
+  margin: 0 auto;
+}
+.chooser header {
+  height: 68px;
+  padding: 0;
+  position: relative;
+  align-content: center;
+}
+.chooser header .chooser-width,
+.chooser-heading,
+.preview-level,
+.resume-course,
+.lesson-count,
+.course-action,
+.listen,
+.chooser-hint {
+  display: flex;
+  align-items: center;
+}
+.chooser header .chooser-width,
+.chooser-heading {
+  justify-content: space-between;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #f8f8ff;
+}
+a.brand:hover {
+  text-decoration: none;
+  color: var(--mint);
+}
+.preview-level {
+  gap: 10px;
+  color: #bec2d4;
+  font-size: 13px;
+  font-weight: 520;
+}
+.preview-level input {
+  margin: 0;
+  width: 107px;
+  accent-color: var(--mint);
+  cursor: pointer;
+}
+.chooser main {
+  padding: 0 0 14px;
+}
+.chooser-heading {
+  margin: clamp(24px, 4.2vh, 56px) 0 clamp(20px, 3.4vh, 38px);
+  gap: 16px;
+}
+.chooser-heading h1 {
+  font-size: clamp(39px, 3.75vw, 58px);
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+}
+.chooser-heading h1 span {
+  color: var(--mint);
+}
+.chooser-heading p {
+  margin-top: 8px;
+  font-size: 16px;
+  color: #adb2c8;
+}
+.resume-course {
+  gap: 22px;
+  color: #eef0fb;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 16px 12px;
+  border: 1px solid #343548;
+  border-radius: 12px;
+  background: #1a1c29;
+  max-width: 35%;
+}
+.resume-course:hover {
+  text-decoration: none;
+  border-color: var(--mint);
+}
+.resume-course small {
+  display: block;
+  font: 500 11px var(--mono);
+  color: var(--mint);
+  margin-bottom: 4px;
+}
+.resume-course svg {
+  flex: none;
+  color: var(--mint);
+}
+.course-grid {
+  display: grid;
+  gap: clamp(16px, 1.7vw, 24px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.course-card {
+  --ink: #ff9abf;
+  border: 1px solid #363747;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #171923;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+  box-shadow: 0 10px 18px #0002;
+  container-type: inline-size;
+}
+.course-card.field {
+  --ink: #d0b2ff;
+}
+.course-card.xy {
+  --ink: #73f1da;
+}
+.course-card.ko {
+  --ink: #ffbd79;
+}
+.course-card:hover,
+.course-card.is-playing,
+.course-card:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 6px 25px #0405166b;
+}
+.course-link {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  color: #fff;
+  padding: clamp(19px, 2.85vh, 28px) clamp(21px, 5cqw, 32px);
+  min-height: clamp(185px, min(41cqw, 25vh), 248px);
+  background:
+    linear-gradient(90deg, #08081bf5 0%, #0b0a20bd 29%, #0a0b200f 72%),
+    var(--art) 70% center / cover no-repeat;
+  isolation: isolate;
+  overflow: hidden;
+}
+.course-link:hover {
+  text-decoration: none;
+}
+.course-link:focus-visible,
+.listen:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--ink);
+}
+.maker {
+  font: 600 clamp(10px, 2.15cqw, 12px) var(--mono);
+  text-transform: uppercase;
+  color: var(--ink);
+  letter-spacing: 0.115em;
+}
+.instrument-label {
+  text-shadow: 0 2px 8px #0009;
+}
+.instrument-label h2 {
+  font: 700 clamp(33px, min(8cqw, 5.45vh), 49px)/1.05 var(--title);
+  letter-spacing: -0.055em;
+  margin: 5px 0 9px;
+}
+.instrument-label h2 span {
+  font-size: 0.46em;
+  font-weight: 570;
+  margin-left: 10px;
+  letter-spacing: -0.04em;
+}
+.lesson-count {
+  color: #e1e3f3;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.course-action {
+  gap: 14px;
+  height: 39px;
+  background: var(--ink);
+  color: #111325;
+  font-size: 14px;
+  font-weight: 660;
+  letter-spacing: -0.015em;
+  border-radius: 9px;
+  padding: 0 15px;
+  box-shadow: 0 2px 8px #07061638;
+}
+.course-action svg {
+  transition: transform 0.2s;
+}
+.course-link:hover .course-action svg {
+  transform: translateX(3px);
+}
+.instrument-art {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  right: 5.5%;
+  top: 50%;
+  transform: translateY(-50%) rotate(11deg);
+  height: 78%;
+  aspect-ratio: 1/1.412;
+  filter: drop-shadow(0 12px 10px #0904178f);
+  transition: translate 0.3s ease;
+}
+.course-link:hover .instrument-art {
+  translate: 0 -4px;
+}
+.course-card.m8 .course-link {
+  background-position: 100% 54%;
+  background-size:
+    cover,
+    max(126cqw, 570px) auto;
+}
+.instrument-art .hardware {
+  width: 100%;
+  box-shadow:
+    0 0 0 1px #030306,
+    0 3px #0e0e11,
+    0 5px 0 #05050a;
+}
+.instrument-art .hw-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-width: 0.5px;
+}
+.ko .instrument-art {
+  aspect-ratio: 470/634;
+  transform: translateY(-50%) rotate(9deg);
+  height: 77%;
+}
+.field .instrument-art,
+.xy .instrument-art {
+  height: auto;
+  aspect-ratio: auto;
+  width: 50%;
+  right: 4.8%;
+  transform: translateY(-47%) rotate(-12deg);
+}
+.instrument-art .control-map svg {
+  margin: 0;
+  width: 100%;
+  filter: drop-shadow(0 3px 0 #10121d) drop-shadow(0 3px 0 #060811);
+}
+.listen {
+  gap: 14px;
+  padding: 14px clamp(21px, 5cqw, 32px);
+  text-align: left;
+  width: 100%;
+  background: #181a27;
+  border-top: 1px solid #ffffff12;
+}
+.listen:hover {
+  background: #1e2131;
+}
+.play-disc {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 60%, transparent);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  flex-shrink: 0;
+}
+.play-disc .lucide-play {
+  margin-left: 2px;
+}
+.listen:hover .play-disc,
+.is-playing .play-disc {
+  background: var(--ink);
+  color: var(--bg);
+}
+.listen-label {
+  display: grid;
+  gap: 3px;
+}
+.listen-label strong {
+  font: 670 17px/1.12 var(--title);
+  letter-spacing: -0.02em;
+}
+.listen-label small {
+  color: #acb1c8;
+  font-size: 12px;
+  font-weight: 500;
+}
+.listen-label b {
+  margin: 0 3px;
+}
+.beat-strip-cover {
+  position: relative;
+  flex: 1;
+  max-width: 39%;
+  height: 32px;
+  margin-left: auto;
+}
+.beat-strip-cover > span,
+.beat-strip-cover svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.beat-strip-cover svg {
+  fill: #72768e;
+}
+.listen:hover .beat-strip-cover > svg {
+  fill: #a6aac1;
+}
+.beat-strip-cover > span svg {
+  fill: var(--ink);
+}
+.duration {
+  font: 500 12px var(--mono);
+  color: #c1c5d8;
+}
+.is-playing .duration {
+  color: var(--ink);
+}
+.chooser-hint {
+  font-size: 13px;
+  gap: 8px;
+  justify-content: center;
+  color: #9298b0;
+  margin: 20px 0 0;
+}
+@media (max-height: 805px) and (min-width: 751px) {
+  .chooser header {
+    height: 60px;
+  }
+  .chooser-heading {
+    margin: 24px 0 22px;
+  }
+  .chooser-heading h1 {
+    font-size: 43px;
+  }
+  .course-link {
+    padding-block: 19px;
+  }
+  .chooser-heading p {
+    margin-top: 5px;
+  }
+  .chooser-hint {
+    margin-top: 16px;
+  }
+  .course-grid {
+    gap: 18px;
+  }
+  .listen {
+    padding-block: 12px;
+  }
+  .chooser main {
+    padding-bottom: 13px;
+  }
+}
+@container (max-width:480px) {
+  .instrument-label h2 {
+    font-size: 32px;
+  }
+  .ko .instrument-art,
+  .m8 .instrument-art {
+    right: 6%;
+    height: 70%;
+  }
+  .field .instrument-art,
+  .xy .instrument-art {
+    width: 46%;
+    right: 4%;
+    top: 55%;
+  }
+  .course-action {
+    gap: 8px;
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .lesson-count {
+    font-size: 12px;
+  }
+  .resume-number {
+    display: none;
+  }
+  .listen {
+    gap: 10px;
+    padding: 12px 18px;
+  }
+  .listen-label small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 750px) {
+  .chooser-width {
+    width: min(94%, 680px);
+  }
+  .chooser-heading {
+    flex-wrap: wrap;
+    margin: 28px 0 22px;
+  }
+  .resume-course {
+    max-width: 100%;
+  }
+  .chooser-heading h1 {
+    font-size: 38px;
+  }
+  .chooser-heading p {
+    font-size: 15px;
+  }
+  .chooser header {
+    height: 60px;
+  }
+  .course-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .chooser-width {
+    width: calc(100% - 34px);
+  }
+  .chooser .brand {
+    font-size: 20px;
+  }
+  .chooser-heading h1 {
+    font-size: clamp(29px, 8.8vw, 40px);
+  }
+  .preview-level span {
+    display: none;
+  }
+  .preview-level input {
+    width: 70px;
+  }
+  .course-link {
+    min-height: 168px;
+    padding: 17px 18px;
+  }
+  .course-action {
+    height: 36px;
+    font-size: 13px;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .instrument-label h2 {
+    margin: 4px 0 9px;
+  }
+  .maker {
+    font-size: 10px;
+  }
+  .lesson-count {
+    font-size: 12px;
+  }
+  .course-card {
+    border-radius: 14px;
+  }
+  .chooser-hint {
+    font-size: 12px;
+  }
+  .chooser-hint svg {
+    flex: none;
+  }
+}
+@container (max-width:365px) {
+  .beat-strip-cover {
+    display: none;
+  }
+  .duration {
+    margin-left: auto;
+  }
+}
+@container (max-width:334px) {
+  .instrument-label h2 {
+    font-size: 28px;
+  }
+  .maker {
+    font-size: 9px;
+  }
+  .field .instrument-art,
+  .xy .instrument-art {
+    width: 43%;
+    right: 3%;
+    top: 56%;
+  }
+  .lesson-count {
+    font-size: 11px;
+  }
+}
+@media (min-width: 751px) and (max-width: 999px) {
+  .resume-course {
+    max-width: 38%;
+    flex-shrink: 0;
+    gap: 13px;
+    padding: 10px 12px;
+  }
+  .chooser-heading h1 {
+    font-size: 36px;
+  }
+  .chooser-heading p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 750px) {
+  .resume-course {
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .instrument-art,
+  .course-action svg,
+  .course-card {
+    transition: none;
+  }
+}

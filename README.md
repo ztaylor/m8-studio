@@ -4,7 +4,7 @@
 
 **[Open Pocket Tracks](https://ztaylor.github.io/pocket-tracks/)** · [Download the offline HTML](https://github.com/ztaylor/pocket-tracks/releases/latest/download/Pocket-Tracks.html) · [Report a lesson correction](https://github.com/ztaylor/pocket-tracks/issues/new?template=correction.yml)
 
-[![Pocket Tracks showing the OP-1 field controls for starting a new tape](docs/preview.png)](https://ztaylor.github.io/pocket-tracks/#field)
+[![The Pocket Tracks course library with M8, OP-1 field, OP-XY and K.O. II covers and song previews](docs/preview.png)](https://ztaylor.github.io/pocket-tracks/)
 
 ## Choose your instrument
 
@@ -17,9 +17,11 @@
 
 The trainer runs in a desktop browser. No account, installation, sample pack or hardware connection is required to listen and experiment. Bring your instrument to play along. The OP-XY and K.O. II courses finish by recording USB audio into a separate recording app. The M8 and OP-1 field can capture the finished song on the device.
 
+The [course library](https://ztaylor.github.io/pocket-tracks/) always shows all four instruments. **Resume** opens your saved lesson and step. Inside a lesson, use **Switch course** to jump to another instrument or select the **Pocket Tracks** logo to return to the library. Bookmark an instrument link in the table to open that course directly.
+
 ## Your first session
 
-1. **Pick a song.** Use the instrument button in the top bar to switch courses. Press **Preview song** and listen for the first big change. What entered or dropped out?
+1. **Pick a song.** Press play beneath any cover to hear its song. Try another without leaving the library. Choose **Start course** on the instrument you want to play.
 2. **Play along.** Save your work on the instrument first. In **Learn**, take one step at a time. Tap a highlighted control for help. On the Teenage Engineering instruments, select a gesture below **Hardware** to see just that part of the move. Enlarge the diagram for a closer look.
 3. **Make it yours.** In **Playground**, change one note or mute one part. Play the change on your hardware. Keep a note about the version you liked in **Notebook**. **Reference** helps you find a shortcut or get back to a technique.
 
