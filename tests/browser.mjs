@@ -1,8 +1,11 @@
+import { bankInfo, bankPads, hasBank } from "../src/banks.ts";
+import { unzipSync } from "fflate";
+import { join } from "node:path";
 import { gestures } from "../src/hardware.ts";
 import { catalog } from "../src/library.ts";
 import { chromium, expect } from "@playwright/test";
 import { lessons, pageLink } from "../src/course.ts";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 const browser = await chromium.launch();
 const errors = [];
@@ -346,15 +349,69 @@ try {
     await click("Preview song");
     await page.waitForFunction(() => window.sounding?.());
     await click("Stop preview");
-    if (c.id === "mpc" || c.id === "digitakt") {
+    if (hasBank(c)) {
       await click("Samples");
-      const pads = page.locator(".sample-deck button");
-      await expect(pads).toHaveCount(9);
-      for (const pad of await pads.all()) {
-        await pad.click();
-        await page.waitForFunction(() => window.sounding?.());
-        await expect(pad).toHaveClass("played");
+      const deck = page.locator(".sample-deck");
+      const { archive, rate } = bankInfo[c.id];
+      const targets = bankPads(c);
+      const pads = deck.locator("button");
+      await expect(pads).toHaveCount(targets.length);
+      async function getFile(name) {
+        const wait = page.waitForEvent("download");
+        await deck.locator('a[download="' + name + '"]').click();
+        const file = await wait;
+        expect(file.suggestedFilename()).toBe(name);
+        return file;
       }
+      const zip = await getFile(archive);
+      const files = unzipSync(await readFile(await zip.path()));
+      expect(Object.keys(files).length).toBe(targets.length + 1);
+      const map = new TextDecoder().decode(files["MAP.TXT"]);
+      expect(map).toContain(c.song);
+      for (const [i, { target, file }] of targets.entries()) {
+        const pad = pads.nth(i);
+        await pad.click();
+        await expect(pad).toHaveClass("played");
+        await page.waitForFunction(() => window.sounding?.());
+        // Check the one-shot finishes before requesting another file.
+        // This also keeps rapid clicks below Chromium’s download limit.
+        await expect(pad).not.toHaveClass("played");
+        const wav = await readFile(await (await getFile(file)).path());
+        expect(wav.equals(files[file]), file).toBe(true);
+        expect(map).toContain(target.padEnd(5) + file);
+        expect(wav.toString("ascii", 0, 4)).toBe("RIFF");
+        expect(wav.readUInt32LE(4)).toBe(wav.length - 8);
+        expect(wav.toString("ascii", 8, 16)).toBe("WAVEfmt ");
+        expect(wav.readUInt16LE(20)).toBe(1);
+        expect(wav.readUInt16LE(22)).toBe(1);
+        expect(wav.readUInt32LE(24)).toBe(rate);
+        expect(wav.readUInt16LE(34)).toBe(16);
+        expect(wav.readUInt32LE(40)).toBe(wav.length - 44);
+        let peak = 0;
+        for (let j = 44; j < wav.length; j += 2)
+          peak = Math.max(peak, Math.abs(wav.readInt16LE(j)));
+        expect(peak, file).toBeCloseTo(0.79 * 32768, 0);
+        expect(wav.readInt16LE(wav.length - 2)).toBe(0);
+      }
+      if (c.id === "ko") {
+        const cuts = targets.slice(-4).map((p) => files[p.file].subarray(44));
+        expect(new Set(cuts.map((p) => p.length)).size).toBe(1);
+        expect(
+          Buffer.concat(cuts).equals(files["SCCHOP.WAV"].subarray(44)),
+        ).toBe(true);
+      }
+      if (process.env.BANK_DIR) {
+        await mkdir(process.env.BANK_DIR, { recursive: true });
+        await zip.saveAs(join(process.env.BANK_DIR, archive));
+      }
+      console.log(c.name, "verified", targets.length, "WAVs and", archive);
+      await deck.locator("summary").click();
+      await expect(deck.locator("li").first()).toBeVisible();
+      await page.setViewportSize({ width: 390, height: 844 });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(390);
+      await page.setViewportSize({ width: 1280, height: 800 });
       await click("Hardware");
     }
     await page.locator(".te-key.lit").first().click();

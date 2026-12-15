@@ -71,7 +71,7 @@ export const mpc: Setup = {
           "Patch the left channel",
           "GAIN|SHIFT+N4",
           "Send the left side of a line output to RECORD IN L. For a laptop headphone jack use the left leg of a stereo breakout. Listen on MPC headphones. Select Input ANALOG and Mode MONO L.",
-          "Keep computer alerts silent. The Samples tab makes the nine sounds in this track. No file import or special expansion is required.",
+          "Silence alerts. For disk import, open **Samples → ZIP** and follow **Load onto MPC2000**. With all nine WAVs assigned, continue at **Tighten and protect the kit**.",
         ],
         [
           "Set a clean threshold",
@@ -129,7 +129,7 @@ export const mpc: Setup = {
           "Find the attack",
           "SHIFT+N5|CUR|DATA|F6",
           "In TRIM choose VLKICK at Snd. Bring St just before the first strong rise. Play the pad to check the trimmed attack. PLAY X (F6) set to ALL lets you compare the original. Repeat for all nine hits.",
-          "A few milliseconds of empty space can make a perfectly placed kick feel late. Keep the soft hammer before the piano note.",
+          "A few milliseconds of empty space can make a kick feel late. The downloadable WAVs are already trimmed. Check the pads and save the program.",
         ],
         [
           "Check the tail",

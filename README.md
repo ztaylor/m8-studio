@@ -39,9 +39,21 @@ On the [M8](https://ztaylor.github.io/pocket-tracks/#m8), open **Playground → 
 
 In **Chord builder**, try **Am → Dm → F → Em**. Sing A over the first three chords and step down to G on the last. The builder gives you the phrase and transpose values for the bass and pad you make in the course. The **Pattern editor** lets you mute parts, move notes and compare straight and swung timing.
 
-## Inside the sampler courses
+## Download the sample banks
 
-Open **Samples** on either course to hear nine original one-shots, including the four chords for that song. To capture them, silence notifications and send one side of your line output into the sampler’s left input. Start at low volume and watch the input meter. Each sound plays dry, including in the offline version. You can also follow along with your own sources.
+Open **Learn → Samples** beside the hardware diagram. Tap a waveform to audition a dry sound, choose **WAV** under it for one file or take the **ZIP** for the complete bank. The trainer makes the files locally, even offline. Listening volume won’t change the recording. Expand **Load onto** for the steps on your instrument.
+
+| Bank | 16-bit mono PCM | Getting it onto the instrument |
+| --- | --- | --- |
+| [Velvet Line · MPC2000](https://github.com/ztaylor/pocket-tracks/releases/download/v2.5.0/Velvet-Line-MPC2000.zip) | 9 WAVs · 44.1 kHz | Copy the WAVs to a separate MPC-readable disk. Use [Disk → Load](https://www.synthxl.com/wp-content/uploads/2018/04/Akai-MPC-2000-Owner-MAnual.pdf#page=161) to assign A01–A09. Save the program with its sounds. |
+| [Glass Signal · Digitakt I](https://github.com/ztaylor/pocket-tracks/releases/download/v2.5.0/Glass-Signal-Digitakt-I.zip) | 9 WAVs · 48 kHz | Send the WAVs with [Elektron Transfer](https://www.elektron.se/support-downloads/transfer). [Load them into the project](https://www.elektron.se/media/2026/10/Digitakt-User-Manual_ENG_OS1.54_260930.pdf#page=64) and assign T1–T6. The four chords share T5 through sample locks. |
+| [Sun Cut · K.O. II](https://github.com/ztaylor/pocket-tracks/releases/download/v2.5.0/Sun-Cut-KO-II.zip) | 11 WAVs · 46.875 kHz | Use [EP Sample Tool](https://teenage.engineering/apps/ep-sample-tool) to fill free slots. Put the kit in group A, bass in B and keys in C. [Chop](https://teenage.engineering/guides/ep-133/functions) the synthesized hook on C9 into an empty group D or assign the four cuts directly to D1–D4. |
+
+Unzip first. Keep `MAP.TXT` nearby for the filenames, pad assignments and import instructions. Transfer just the WAVs. You still choose their slots and make the patterns yourself. To practice recording instead, silence notifications, start with the line output low and watch the input meter as you play each pad.
+
+**Try this on Sun Cut.** Play the C–E–G stab on C2 alone. Add the A bass on B1 and listen to it become Am7. Then use the single piano note on C1 in KEYS to build the same chord yourself. Leave out G and hear what changes.
+
+## Inside the sampler courses
 
 | Course | Try this first | Go deeper |
 | --- | --- | --- |
@@ -109,7 +121,7 @@ These are computer shortcuts. Use the illustrated key combinations on your hardw
 
 ## Offline use and saved work
 
-Download [Pocket-Tracks.html](https://github.com/ztaylor/pocket-tracks/releases/latest/download/Pocket-Tracks.html) and open the saved file in a desktop browser. The file includes all six courses, audio engine, fonts and artwork. Links to external documentation need internet access. GitHub's source ZIP is for development.
+Download [Pocket-Tracks.html](https://github.com/ztaylor/pocket-tracks/releases/latest/download/Pocket-Tracks.html) and open the saved file in a desktop browser. The file includes all six courses, audio engine, sample bank generator, fonts and artwork. Links to external documentation need internet access. GitHub's source ZIP is for development.
 
 Progress, notes, bookmarks, preferences, the edited pattern and the chord builder save in **local browser storage**. The app has no analytics or sync service. Use the same browser and address to resume. The website and downloaded file have separate storage, and some browsers restrict storage for local files. Clearing site data can erase your notes. Save your actual music on your instrument.
 
@@ -158,7 +170,7 @@ pnpm test:browser
 
 The build type-checks the project and creates both a static site in `dist/` and the single-file `dist/Pocket-Tracks.html`. See [testing and releases](docs/verification.md) for hosted checks and the publishing workflow.
 
-To contribute, start with [the catalog](src/library.ts), [Night Drive](src/course.ts), [M8 workshops](src/lessons/m8.ts), [M8 Sketch](src/sketch.ts), [field](src/field.ts), [XY](src/xy.ts), [K.O. II](src/ko.ts), [MPC2000](src/mpc.ts), [Digitakt I](src/digitakt.ts), [sampler panels](src/SamplerPanel.tsx), [hardware controls](src/hardware.ts), [listening exercises](src/lessons/music.ts), [reference entries](src/reference.tsx), [score and chord data](src/song.ts) or the [audio engine](src/audio.ts). For hardware changes, include the manual page, firmware note or observation that supports your edit.
+To contribute, start with [the catalog](src/library.ts), [Night Drive](src/course.ts), [M8 workshops](src/lessons/m8.ts), [M8 Sketch](src/sketch.ts), [field](src/field.ts), [XY](src/xy.ts), [K.O. II](src/ko.ts), [MPC2000](src/mpc.ts), [Digitakt I](src/digitakt.ts), [sampler panels](src/SamplerPanel.tsx), [hardware controls](src/hardware.ts), [listening exercises](src/lessons/music.ts), [reference entries](src/reference.tsx), [score and chord data](src/song.ts), the [sample banks](src/banks.ts) or the [audio engine](src/audio.ts). For hardware changes, include the manual page, firmware note or observation that supports your edit.
 
 ## License and credits
 

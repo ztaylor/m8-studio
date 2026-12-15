@@ -1120,39 +1120,161 @@
   padding: 8px 7px;
 }
 .sample-deck {
-  padding: 8px 5px;
   text-align: left;
+  container-type: inline-size;
 }
-.sample-deck h3 {
-  font: 600 18px var(--title);
-  margin: 0 0 10px;
+.bank-head,
+.bank-head .primary,
+.sample-grid a,
+.sample-grid button span {
+  display: flex;
+  align-items: center;
 }
-.sample-deck > div {
+.bank-head {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bank-head h3 {
+  font: 650 21px var(--title);
+  margin: 0 0 3px;
+}
+.bank-head span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.bank-head .primary {
+  font:
+    680 13px "Inter Variable",
+    sans-serif;
+  min-height: 39px;
+  min-width: 0;
+  padding: 0 12px;
+  gap: 6px;
+  text-decoration: none;
+}
+.sample-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  margin: 16px auto;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px auto 12px;
 }
-.sample-deck button {
+.sample-grid > div {
+  grid-column: span 4;
   border-radius: 9px;
-  border: 1px solid #505168;
-  background: linear-gradient(#343449, #232435);
-  color: white;
-  min-height: 65px;
-  font-size: 14px;
-  font-weight: 650;
+  border: 1px solid #41465b;
+  background: #1c1f30;
   box-shadow: 0 3px #070913;
 }
-.sample-deck button small {
-  display: block;
+.sample-grid .single-cut {
+  grid-column: span 3;
+}
+.sample-grid .chop-source {
+  grid-column: span 12;
+  display: flex;
+}
+.sample-grid button {
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(#313447, #26283b);
+  width: 100%;
+  min-height: 59px;
+  padding: 6px 10px;
+  font:
+    650 14px "Inter Variable",
+    sans-serif;
+}
+.sample-grid button span {
+  gap: 6px;
+}
+.sample-grid small {
   font: 11px var(--mono);
   color: var(--mint);
-  margin-bottom: 4px;
 }
-.sample-deck button:hover,
-.sample-deck button.played {
-  border-color: var(--mint);
+.sample-grid button svg {
+  width: 100%;
+  height: 18px;
+}
+.sample-grid button:hover,
+.sample-grid button.played {
+  box-shadow: inset 0 0 0 1px var(--mint);
   background: #16423c;
+}
+.sample-grid a {
+  min-height: 32px;
+  gap: 5px;
+  color: #cbcee5;
+  justify-content: center;
+  font-size: 11px;
+}
+.sample-grid a:hover {
+  color: var(--mint);
+}
+.chop-source button {
+  flex: 1;
+  min-width: 0;
+  border-radius: 8px 0 0 8px;
+  min-height: 50px;
+  flex-direction: row;
+  gap: 12px;
+}
+.chop-source button span {
+  white-space: nowrap;
+}
+.chop-source button svg {
+  flex: 1;
+  min-width: 0;
+}
+.chop-source a {
+  width: 20%;
+}
+.sample-deck details {
+  font:
+    13px/1.55 "Inter Variable",
+    sans-serif;
+  color: #d4d7e7;
+  margin-top: 12px;
+  border-top: 1px solid #31354c;
+}
+.sample-deck summary {
+  cursor: pointer;
+  padding: 12px 0 0;
+  color: var(--mint);
+  font-weight: 620;
+}
+.sample-deck ol {
+  padding-left: 20px;
+}
+.sample-deck li {
+  margin-bottom: 8px;
+}
+.sample-deck details a {
+  display: inline-block;
+  margin: 0 15px 10px 0;
+}
+@container (max-width:365px) {
+  .sample-grid {
+    gap: 6px;
+  }
+  .sample-grid button {
+    padding: 6px 5px;
+    font-size: 12px;
+  }
+  .sample-grid button span {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sample-grid a {
+    min-height: 37px;
+  }
+  .bank-head .primary {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .bank-head span {
+    font-size: 10px;
+  }
 }
 .music-lab .mpc-degrees {
   width: min(100%, 290px);

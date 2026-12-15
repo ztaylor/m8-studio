@@ -1,3 +1,5 @@
+import { Samples } from "./Samples";
+import { hasBank } from "./banks";
 import { stepPosition } from "./samplers";
 import { Music } from "./Music";
 import { padVoicing } from "./song";
@@ -325,60 +327,6 @@ function Transport({
     </button>
   );
 }
-function Samples({ c, player }: { c: Course; player: Player }) {
-  const [last, choose] = useState(-1);
-  const sounds = [
-    "Kick",
-    "Snare",
-    "Hat",
-    "A2 Bass",
-    ...c.progression.map((v) => palette[v].name),
-    "A4 Lead",
-  ];
-  function hit(i: number) {
-    const grid = refNotes.map(blank);
-    const channel = i < 4 ? i : i === 8 ? 5 : 4;
-    grid[channel][0] = refNotes[channel];
-    player.play("ear", {
-      ...score(c),
-      grid,
-      chords: [c.progression[channel === 4 ? i - 4 : 0]],
-      swing: 0,
-    });
-    choose(i);
-  }
-  return (
-    <div className="sample-deck">
-      <h3>Sample the one-shots</h3>
-      <p>
-        Connect a line output to {c.id === "mpc" ? "RECORD IN L" : "INPUT L"}.
-        Start low. Silence notifications and arm your sampler, then tap a sound.
-      </p>
-      <div>
-        {sounds.map((sound, i) => (
-          <button
-            key={i}
-            onClick={() => hit(i)}
-            className={last === i && player.mode === "ear" ? "played" : ""}
-          >
-            <small>
-              {c.id === "mpc"
-                ? "A0" + (i + 1)
-                : "T" + (i < 4 ? i + 1 : i === 8 ? 6 : 5)}
-            </small>
-            {sound}
-          </button>
-        ))}
-      </div>
-      <p>
-        Original mono sounds · dry · under one second each.{" "}
-        {c.id === "mpc"
-          ? "Numbers match Bank A with 16 Levels off."
-          : "Four different samples share T5 via sample locks."}
-      </p>
-    </div>
-  );
-}
 export type PanelView = "samples" | "hardware" | "minor" | "score";
 export function SessionPanel({
   c,
@@ -417,6 +365,7 @@ export function SessionPanel({
               : [];
 
   const [display, setDisplay] = useState(startMusic ?? "hardware");
+  const bank = hasBank(c);
   const sampler = c.id === "mpc" || c.id === "digitakt" ? c.id : null;
   const controls = display === "hardware";
   const guide = display === "minor";
@@ -462,7 +411,7 @@ export function SessionPanel({
   return (
     <section className={"desk " + (expanded ? "big" : "")}>
       <div className="desk-top">
-        <div className={"desk-tabs" + (sampler ? " sampler-tabs" : "")}>
+        <div className={"desk-tabs" + (bank ? " sampler-tabs" : "")}>
           <button aria-pressed={controls} onClick={() => change("hardware")}>
             Hardware
           </button>
@@ -475,7 +424,7 @@ export function SessionPanel({
           <button aria-pressed={guide} onClick={() => change("minor")}>
             A minor
           </button>
-          {sampler && (
+          {bank && (
             <button
               aria-pressed={display === "samples"}
               onClick={() => change("samples")}
@@ -501,8 +450,8 @@ export function SessionPanel({
           </b>
           <span>{c.tempo} BPM</span>
         </div>
-        {display === "samples" ? (
-          <Samples c={c} player={player} />
+        {display === "samples" && bank ? (
+          <Samples key={c.id} c={c} player={player} />
         ) : guide ? (
           <Music id={c.id} player={player} tempo={c.tempo} />
         ) : controls ? (

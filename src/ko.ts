@@ -76,14 +76,14 @@ export const ko: Setup = {
           "SOUND → A → 1 → − / +",
           "SOUND A P1|MINUS PLUS",
           "In SOUND select A then pad 1. Use minus or plus to browse. On a stock library kicks are in **1–99**. Choose a chesty kick with a blunt top and short tail.",
-          "Hold SOUND and type a known sample number to jump. Your sample library can be different.",
+          "For the Sun Cut kit, open **Samples → ZIP** and follow **Load onto K.O. II**. Hold SOUND and type the imported kick’s number.",
         ],
         [
           "Fill the row",
           "2 → − / + → 3 → − / +",
           "P2 MINUS PLUS|P3 MINUS PLUS",
           "Select pad 2 and choose a snare from **100–199**. Select 3 and try hats in **200–299**. Look for a dry, cracking snare and a short, grainy closed hat. Play 1, 3, 2, 3.",
-          "The pictured numbers are pad positions. Sound numbers live inside them.",
+          "Using the bank? Assign SCSNR to A2 and SCHAT to A3. Those are pads in group A. Your sound slot numbers may differ.",
         ],
         [
           "Pull the hat back",
@@ -140,7 +140,7 @@ export const ko: Setup = {
           "SOUND → B → 1",
           "SOUND B P1|MINUS PLUS|MAIN",
           "Browse **400–499** with minus or plus. Pick a clean single pitch with a short tail. Press MAIN, tap B then pad 1.",
-          "A sampled note can be out of tune. Use the trainer’s A as a reference and adjust Sound’s Y pitch if needed.",
+          "Or assign **SCBASS** to B1. It plays A2 at its original pitch. Check against the A in Samples and adjust SOUND Y if needed.",
           "keys",
         ],
         [
@@ -190,7 +190,7 @@ export const ko: Setup = {
           "SOUND → C → 1 → MAIN",
           "SOUND C P1|MINUS PLUS|SHIFT+SOUND|X",
           "Browse the 500s for a single, slightly rough electric piano note with a short decay. Press SHIFT + SOUND, use − / + for Sound mode, and set X to **Key** for polyphony.",
-          "A sample of a whole chord will move all its notes together. Start with one pitch so you can build your own chord.",
+          "Use **SCKEYS** on C1 for the single A3. The **SCSTAB** on C2 already contains C, E and G. Play it once outside KEYS to hear the shape you’re about to build.",
         ],
         [
           "Hear Am7 in two pieces",
@@ -222,7 +222,7 @@ export const ko: Setup = {
           "SAMPLE → − / +",
           "C SAMPLE|MINUS PLUS",
           "Use an empty pad in **C**, such as 9, for the source. Enter SAMPLE and use minus or plus to choose mic. Reserve D as the empty destination.",
-          "Use headphones to keep the beat out of the mic. Stop the transport before sampling.",
+          "Stop playback and use headphones. Or assign **SCCHOP** from Samples to C9 and jump to **Slice the voice**. For the four separate cuts on D1–D4, go straight to **Answer the snare**.",
           "pads",
         ],
         [
@@ -258,7 +258,7 @@ export const ko: Setup = {
           "HOLD D + − / +",
           "D+MINUS PLUS|MINUS PLUS",
           "Hold D and select **EQU** with minus or plus. Release D and set four slices with minus or plus. Audition from the bottom left.",
-          "Equal slices reward evenly spaced singing. Attack mode works better for uneven drum transients.",
+          "SCCHOP has four equal sections. Listen for a clear attack at the start of each. Attack mode works better for uneven drum transients.",
         ],
         [
           "Tidy the edges",

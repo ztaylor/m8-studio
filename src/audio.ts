@@ -10,8 +10,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 
 const hz = (n: number) => 440 * 2 ** ((n - 69) / 12);
-function synth(
-  ctx: AudioContext,
+export function synth(
+  ctx: BaseAudioContext,
   out: AudioNode,
   noise: AudioBuffer,
   t: number,
@@ -313,7 +313,12 @@ export function usePlayer(volume: number) {
         0.01,
       );
   }, [volume]);
-  function play(which: AudioMode, settings: Mix = original, offset = 0) {
+  function play(
+    which: AudioMode,
+    settings: Mix = original,
+    offset = 0,
+    clip?: AudioBuffer,
+  ) {
     stop();
     // A preview for another instrument replaces the current one in a single click.
     if (
@@ -335,6 +340,17 @@ export function usePlayer(volume: number) {
       master.current = output;
       output.gain.value = volume;
       output.connect(c.destination);
+      if (clip) {
+        const hit = c.createBufferSource();
+        hit.buffer = clip;
+        hit.connect(output);
+        hit.onended = () => {
+          if (master.current === output) stop();
+        };
+        setMode("ear");
+        hit.start();
+        return;
+      }
       const bus = c.createDynamicsCompressor();
       bus.threshold.value = -12;
       bus.ratio.value = 4;
@@ -452,6 +468,9 @@ export function usePlayer(volume: number) {
       setError("Audio unavailable. Open in a browser with Web Audio support.");
     }
   }
-  return { mode, step, stop, play, mix, error };
+  function preview(buffer: AudioBuffer) {
+    play("ear", original, 0, buffer);
+  }
+  return { mode, step, stop, play, preview, mix, error };
 }
 export type Player = ReturnType<typeof usePlayer>;

@@ -73,8 +73,8 @@ export const digitakt: Setup = {
         [
           "Patch and listen",
           "TRK+T1|SAMPLE|G H",
-          "Send the left output of a line source to INPUT L. From a laptop use the left leg of a stereo breakout. Press Sampling, the waveform key. Set SRC with G to IN L. Set MON YES with H.",
-          "Use headphones on the Digitakt. Silence notifications. Tap Kick in Samples here and adjust the source level until strong without clipping.",
+          "Send the left output of a line source to INPUT L. From a laptop use the left leg of a stereo breakout. Press Sampling, the waveform key. Set SRC with G to IN L. Set MON YES with H. Silence alerts and tap Kick in Samples. Set a strong level without clipping.",
+          "For USB import, open **Samples → ZIP** and follow **Load onto Digitakt I**. Once all nine WAVs are in the project and T1–T6 are assigned, jump to **Set the transmission rate**.",
         ],
         [
           "Arm above the noise",
