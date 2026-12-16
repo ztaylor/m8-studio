@@ -1,6 +1,12 @@
 import { useState } from "react";
-import { neonRoll, neonProgression, neonTempo } from "./neon";
-import { palette, note, names, colors, refNotes } from "./song";
+import {
+  delugeNote,
+  neonRowName,
+  neonRoll,
+  neonProgression,
+  neonTempo,
+} from "./neon";
+import { palette, names, colors, refNotes } from "./song";
 import type { Player } from "./audio";
 
 export function DelugeRoll({
@@ -20,7 +26,8 @@ export function DelugeRoll({
   const [readout, read] = useState("");
   const drums = part === "beat";
   const label = (row: (typeof rows)[number]) =>
-    drums ? names[row.track] : note(row.pitch).replace("-", "");
+    drums ? names[row.track] : neonRowName(part, row.pitch);
+  const bass = part === "bass" ? rows.find((r) => r.cells[0]) : undefined;
   function hear(row: (typeof rows)[number], step: number) {
     const grid = refNotes.map(() => Array(16).fill(0));
     // A single pressed pitch is auditioned separately, including inside a stack.
@@ -102,11 +109,14 @@ export function DelugeRoll({
       </p>
       <p>
         {drums
-          ? "One kit clip · Find these sounds by ear"
+          ? "Kit 003 · Kick / SNAR / HATC"
           : part === "chords"
             ? "Bright starts · dim tails · hold through 12"
-            : part === "bass"
-              ? "One low root per bar · Six short hits"
+            : bass
+              ? "Synth 003 · Row " +
+                label(bass) +
+                " sounds " +
+                delugeNote(bass.pitch)
               : "A minor · Read pitches from the bottom up"}
       </p>
     </div>

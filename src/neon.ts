@@ -1,5 +1,49 @@
 import { grid } from "./session.ts";
-import { palette, padVoicing, refNotes } from "./song.ts";
+import { note, palette, padVoicing, refNotes } from "./song.ts";
+
+export const factoryLibrary =
+  "https://delugecommunity.com/guidebook/appendix/b-factory-library/";
+// Names match the OLED factory filenames. The numbered card has the same XML.
+export const neonPresets = [
+  {
+    part: "Kit",
+    tracks: [0, 1, 2],
+    bank: "Kit",
+    preset: "003 TR-909",
+    listen:
+      "Try a short kick, a snare that cuts through it on beats 2 and 4, and a closed hat that stops before the next kick.",
+  },
+  {
+    part: "Bass",
+    tracks: [3],
+    bank: "Synth",
+    preset: "003 Synthwave Bass",
+    listen:
+      "Tap the same A twice, then drop to F. Listen for two distinct attacks and a clear change of pitch. Avoid automatic chords or rhythms.",
+  },
+  {
+    part: "Pad",
+    tracks: [4],
+    bank: "Synth",
+    preset: "136 Synthwave Pad",
+    listen:
+      "Hold A and C while moving E up to F. Listen for all three voices to sustain and the top note to change cleanly.",
+  },
+  {
+    part: "Hook",
+    tracks: [5],
+    bank: "Synth",
+    preset: "021 80s TV Lead",
+    listen:
+      "Try A C E C B with the pad playing. Pick a bright, quick attack that lets you sing back all five notes, even at low volume.",
+  },
+];
+
+// Community 1.3 displays MIDI 60 as C3. The factory bass has master
+// transpose -12 and oscillator 1 transpose -12. Keep preview MIDI unchanged.
+export const delugeNote = (midi: number) => note(midi - 12).replace("-", "");
+export const neonRowName = (part: string, pitch: number) =>
+  delugeNote(pitch + (part === "bass" ? 24 : 0));
 
 export const neonDrums = [
   [1, 5, 9, 13],

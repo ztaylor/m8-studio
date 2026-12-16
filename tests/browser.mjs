@@ -476,6 +476,20 @@ try {
       "Step 7D",
     );
     await click("Layer mixer");
+    if (c.id === "deluge") {
+      const presets = page.locator(".preset-lanes small");
+      await expect(presets).toHaveText([
+        "003 TR-909",
+        "003 Synthwave Bass",
+        "136 Synthwave Pad",
+        "021 80s TV Lead",
+      ]);
+      await click("Pad");
+      await expect(page.locator(".preset-listen")).toContainText(
+        "three voices",
+      );
+      await click("Pad");
+    }
     await click("Play layers");
     await page.waitForFunction(() => window.sounding?.());
     await click(c.layers[0][0]);
@@ -544,10 +558,10 @@ try {
           );
           await click(
             s.focus === "lead"
-              ? "G4 column 1"
+              ? "G3 column 1"
               : s.focus === "bass"
-                ? "A2 column 7"
-                : "F4 column 1",
+                ? "A3 column 7"
+                : "F3 column 1",
           );
           await page.waitForFunction(() => window.sounding?.());
           await bars.last().click();
@@ -602,6 +616,16 @@ try {
     await expect(page.getByLabel("Chord 1", { exact: true })).toHaveValue("6");
     await click("Reset");
     await click("Reference");
+    if (c.id === "deluge") {
+      await page.locator(".preset-guide summary").click();
+      await expect(page.locator(".preset-guide strong")).toHaveCount(4);
+      await expect(page.locator(".preset-guide")).toContainText(
+        "Middle C is C3",
+      );
+      await page.locator(".filter input").fill("136 Synthwave Pad");
+      await expect(page.locator(".control-guide button")).toHaveCount(1);
+      await page.locator(".filter input").fill("");
+    }
     const selector = page.getByLabel("Filter by chapter");
     await selector.selectOption("5");
     await expect(page.locator(".control-guide button")).toHaveCount(15);

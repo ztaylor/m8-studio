@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { catalog, score } from "../src/library.ts";
-import { neonRoll } from "../src/neon.ts";
+import { delugeNote, neonPresets, neonRoll, neonRowName } from "../src/neon.ts";
 import { padShortcuts } from "../src/delugeControls.ts";
 const c = catalog.find((course) => course.id === "deluge");
 const attacks = (part, bar) =>
@@ -34,6 +34,36 @@ test("Neon Tide reaches a stereo mixdown using existing sounds before any sampli
   );
   for (const [, x, y] of Object.values(padShortcuts))
     assert.ok(1 <= x && x <= 16 && 1 <= y && y <= 8);
+});
+test("The four factory picks and alternative listening tests appear at sound selection", () => {
+  const guided = c.lessons.filter((l) => l.group < 4).flatMap((l) => l.steps);
+  const names = [
+    "003 TR-909",
+    "003 Synthwave Bass",
+    "136 Synthwave Pad",
+    "021 80s TV Lead",
+  ];
+  assert.deepEqual(
+    neonPresets.map((p) => p.preset),
+    names,
+  );
+  for (const { preset, bank, listen } of neonPresets) {
+    const s = guided.find((s) => s.body.includes(preset));
+    assert.ok(s?.cue.includes(bank.toUpperCase()), preset);
+    assert.ok(s.cue.includes("SELECT") && s.cue.includes("AUD"));
+    assert.equal(s.tip, listen);
+  }
+});
+test("Deluge note rows use C3 for MIDI 60 and compensate for Synth 003's two octave drop", () => {
+  assert.equal(delugeNote(60), "C3");
+  assert.equal(neonRowName("lead", 69), "A3");
+  assert.equal(neonRowName("chords", 57), "A2");
+  const bass = [0, 1, 2, 3].map((b) => attacks("bass", b)[0][1]);
+  assert.deepEqual(bass.map(delugeNote), ["A1", "F1", "C2", "G1"]);
+  assert.deepEqual(
+    bass.map((p) => neonRowName("bass", p)),
+    ["A3", "F3", "C4", "G3"],
+  );
 });
 test("All four Deluge screens and the preview use the notes, timing and voicings taught in the guide", () => {
   const { leadBars, arrangement } = score(c);
@@ -85,11 +115,12 @@ test("All four Deluge screens and the preview use the notes, timing and voicings
   }
   const steps = c.lessons.flatMap((l) => l.steps);
   for (const [i, phrase] of [
-    "A4 C5 E5 C5 B4",
-    "A4 C5 F5 E5 C5",
-    "G4 C5 E5 D5 C5",
-    "G4 B4 D5 C5 B4",
+    "A3 C4 E4 C4 B3",
+    "A3 C4 F4 E4 C4",
+    "G3 C4 E4 D4 C4",
+    "G3 B3 D4 C4 B3",
   ].entries()) {
+    assert.equal(lead[i].map((p) => neonRowName("lead", p)).join(" "), phrase);
     const step = steps.find((s) => s.body.includes(phrase));
     assert.ok(step, phrase);
     assert.equal(step.bar ?? 1, i + 1);

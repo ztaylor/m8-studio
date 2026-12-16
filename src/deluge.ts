@@ -4,10 +4,12 @@ import { cueLabel } from "./hardware.ts";
 import {
   neonArrangement,
   neonBars,
+  neonPresets,
   neonProgression,
   neonTempo,
 } from "./neon.ts";
 
+const [kit, bass, pad, hook] = neonPresets;
 const base = "https://delugecommunity.com/";
 const manual = base + "manual/device_overview/";
 const feature = base + "features/";
@@ -93,12 +95,7 @@ export const deluge: Setup = {
   leadBars: neonBars.map((bar) => bar[5]),
   progression: neonProgression,
   arrangement: neonArrangement,
-  layers: [
-    ["Kit", [0, 1, 2]],
-    ["Bass", [3]],
-    ["Pad", [4]],
-    ["Hook", [5]],
-  ],
+  layers: neonPresets.map(({ part, tracks }) => [part, tracks]),
   chapters: [
     chapter(
       "Light up the grid",
@@ -111,7 +108,7 @@ export const deluge: Setup = {
           "Hear the destination",
           "VOL|PLAY",
           "Start with Output Level low. Press **Preview song** here. Count four bars of pad before the drums arrive. Open Layer mixer, tap Hook and play the layers. Sing the end of the phrase.",
-          "Keep the Deluge stopped for now. Follow the notes and feel using your own presets. No downloads, sampling or extra gear needed.",
+          "Layer mixer lists four optional factory presets. The preview models the parts. If your card differs, use the listening tips to pick your own. No downloads or sampling needed.",
         ],
         [
           "Check your version",
@@ -158,10 +155,10 @@ export const deluge: Setup = {
         "beat",
         "clip-kit",
         [
-          "Find the kit by ear",
-          "KIT|LOAD+KIT|SELECT|AUD",
-          "On the empty instrument clip press Kit. Use Load + Kit to browse if needed. Choose a preset with Select. Tap far-right audition pads to find a short kick, a bright snare and a tight closed hat.",
-          "Turn Vertical (▼▲) for more rows. Note the three sounds in Notebook. The drum map here names sounds so you can use any kit.",
+          "Find the three drum rows",
+          "KIT|SELECT|AUD|V",
+          `In the empty clip press Kit. Turn Select to **${kit.preset}**. Tap the far-right pads to find **KICK**, **SNAR** and **HATC**. Turn Vertical for more rows.`,
+          kit.listen,
         ],
         [
           "Place the four corners",
@@ -240,9 +237,9 @@ export const deluge: Setup = {
         [
           "Add a low voice",
           "GRID|SYNTH|SELECT|AUD",
-          "Tap an empty main pad on a new row in Session. Press Synth if needed while the clip is empty. Browse with Select, playing low notes on the far right.",
-          "Choose a rounded, short bass with a clear pitch. Pass over presets where one press already plays a rhythm or chord.",
-          "playback-mode-session",
+          `Tap an empty Session row. Press Synth if needed, then turn Select to **${bass.preset}**. Play the far-right pads. Kit 003 and Synth 003 are in separate banks.`,
+          bass.listen,
+          "clip-synth",
         ],
         [
           "Pick A and minor",
@@ -266,8 +263,8 @@ export const deluge: Setup = {
         [
           "Make six pulses",
           "V|AUD|GRID|PLAY",
-          "At 16th zoom on a one-bar clip find **A2**, or a comfortable low A. Enter **1, 4, 7, 9, 12, 15** as short taps. Play with the kit.",
-          "Columns 4 and 12 jump ahead of beats. If the notes blur, choose Attack / Release and shorten release with lower gold.",
+          "At 16th zoom find **A3** on Synth 003. Tap **1, 4, 7, 9, 12, 15** in a one-bar clip. Play with the kit. Hear how 4 and 12 jump ahead of the beat.",
+          "The A3 row on this preset sounds two octaves lower, at A1. Using another bass? Tap A3 in Bass pattern here, then audition A rows on your Deluge to match it.",
           "roll",
         ],
         [
@@ -280,8 +277,8 @@ export const deluge: Setup = {
         [
           "Carry the rhythm to F, C and G",
           "H|V|GRID|PLAY",
-          "Scroll horizontally to bar 2. Repeat the six hits on **F2**. In bar 3 use **C3**. In bar 4 use **G2**. Return to the start and play. Use Bass pattern here for each bar.",
-          "Keep the jumps small. From A go down to F, up to C and down to G. The one-bar drums go around four times.",
+          "Scroll to bar 2. On Synth 003 repeat the six hits on **F3**, then **C4** in bar 3 and **G3** in bar 4. Return to the start and play.",
+          "From your A in minor, go down 2 rows to F, up 4 to C and down 3 to G. If the hits blur, choose Attack / Release and shorten release with lower gold.",
           "roll",
           2,
         ],
@@ -293,21 +290,21 @@ export const deluge: Setup = {
         "clip-synth",
         [
           "Pick a soft edge",
-          "SONG|GRID|SYNTH|SELECT",
-          "Stop. In Session create another empty row and choose Synth. Find a sustained sound using a different preset. Press two audition pads at once and listen for independent pitches.",
-          "If one note cuts off the other, choose a polyphonic sound. Avoid built-in chords. You’ll supply the harmony.",
+          "SONG|GRID|SYNTH|SELECT|AUD",
+          `Stop. In Session create a new row and choose Synth. Turn Select to **${pad.preset}**. Try three far-right pads together. If one note cuts off another, choose a polyphonic preset.`,
+          pad.listen,
         ],
         [
           "Frame the octave",
           "SCALE|H|SHIFT+H|V",
-          "Check Scale is lit and still A minor. Make four empty bars as before. At 16th zoom scroll to bar 1. Put **A3** at the bottom. Open Chord shapes here.",
+          "Check Scale is lit and still A minor. Make four empty bars as before. At 16th zoom scroll to bar 1. Put **A2** at the bottom. Open Chord shapes here.",
           "These eight rows fit the entire progression. Let the low bass name each chord.",
           "control",
         ],
         [
           "Draw the first chord",
           "GRID|PLAY",
-          "On A3 hold 1 and tap 12. Repeat on **C4 and E4**. Verify all three lines run through 12. Play and stop. Leave the final beat blank.",
+          "On A2 hold 1 and tap 12. Repeat on **C3 and E3**. Verify all three lines run through 12. Play and stop. Leave the final beat blank.",
           "The bright pad starts a note. Its dim tail holds it. Three starts above one another play as a chord. Let the release spill into the gap.",
           "roll",
         ],
@@ -320,7 +317,7 @@ export const deluge: Setup = {
         [
           "Keep A and C",
           "H|GRID",
-          "In bar 2 draw **A3 C4 F4** from 1 through 12. Compare bars 1 and 2 in Chord shapes.",
+          "In bar 2 draw **A2 C3 F3** from 1 through 12. Compare bars 1 and 2 in Chord shapes.",
           "E moved up one row to F. Two pitches stayed still. With F in the bass your ear hears an F chord.",
           "roll",
           2,
@@ -328,7 +325,7 @@ export const deluge: Setup = {
         [
           "Answer over C",
           "H|GRID|AUD",
-          "In bar 3 draw **C4 E4 G4**, again from 1 through 12. Hum the top notes E, F, G over those three bars.",
+          "In bar 3 draw **C3 E3 G3**, again from 1 through 12. Hum the top notes E, F, G over those three bars.",
           "The top of a chord progression can be a melody before you add any lead.",
           "roll",
           3,
@@ -336,7 +333,7 @@ export const deluge: Setup = {
         [
           "Hold the ceiling",
           "H|GRID|PLAY",
-          "In bar 4 draw **B3 D4 G4**. Play all four bars. Hear the G stay still as the lower two voices each drop one scale row.",
+          "In bar 4 draw **B2 D3 G3**. Play all four bars. Hear the G stay still as the lower two voices each drop one scale row.",
           "G in the bass makes the landing clear. On the way home, listen for the pull from B to C.",
           "roll",
           4,
@@ -377,22 +374,22 @@ export const deluge: Setup = {
         "roll",
         [
           "Find a clear lead",
-          "GRID|SYNTH|SELECT|SCALE",
-          "On a fourth instrument row choose a distinct bright synth with a quick attack and no automatic rhythm. Check Scale is on and still A minor.",
-          "Listen dry first. A focused sound is easier to place above a wide pad than another wash of chords.",
+          "GRID|SYNTH|SELECT|SCALE|AUD",
+          `On a fourth Session row choose Synth. Turn Select to **${hook.preset}**. Check Scale is on and still A minor. Audition single notes before adding delay.`,
+          hook.listen,
           "clip-synth",
         ],
         [
           "Set the window",
           "H|SHIFT+H|V|AUD",
-          "Make a four-bar clip. Return to bar 1 at 16th zoom. Put **G4** at the bottom. Check G A B C D E F G going up. Leave Cross Screen off.",
+          "Make a four-bar clip. Return to bar 1 at 16th zoom. Put **G3** at the bottom. Check G A B C D E F G going up. Leave Cross Screen off.",
           "Open Hook rhythm. The first A is one row up from the bottom. The map and your instrument should now agree.",
           "control",
         ],
         [
           "Write the question",
           "GRID|PLAY",
-          "Bar 1 uses **1, 4, 7, 11, 14**. Tap **A4 C5 E5 C5 B4** in order at those columns. Play to hear how the lead catches the bass on 4 and 7.",
+          "Bar 1 uses **1, 4, 7, 11, 14**. Tap **A3 C4 E4 C4 B3** in order at those columns. Play to hear how the lead catches the bass on 4 and 7.",
           "A C E outlines Am. B sits outside that triad. Stop on B and listen for the A you want to hear next.",
         ],
       ),
@@ -404,7 +401,7 @@ export const deluge: Setup = {
         [
           "Raise the peak",
           "H|GRID",
-          "Bar 2 uses **1, 4, 7, 11, 14** again. Enter **A4 C5 F5 E5 C5**. Check Bar 2 in Hook rhythm.",
+          "Bar 2 uses **1, 4, 7, 11, 14** again. Enter **A3 C4 F4 E4 C4**. Check Bar 2 in Hook rhythm.",
           "The new peak F announces the chord. E adds friction before you fall to C.",
           "roll",
           2,
@@ -412,7 +409,7 @@ export const deluge: Setup = {
         [
           "Change the first word",
           "H|GRID|H+PLAY",
-          "In bar 3 enter **G4 C5 E5 D5 C5** on the same five columns. With that bar at the left edge hold Horizontal and press Play to check it.",
+          "In bar 3 enter **G3 C4 E4 D4 C4** on the same five columns. With that bar at the left edge hold Horizontal and press Play to check it.",
           "G belongs to C major. Starting a step lower changes the feel without shifting a single hit in time.",
           "sequencing-clip",
           3,
@@ -420,7 +417,7 @@ export const deluge: Setup = {
         [
           "Leave a door open",
           "H|GRID|PLAY",
-          "In bar 4 tap **G4 B4 D5 C5 B4** at the same positions. Return to the beginning. Sing the final B into the returning A.",
+          "In bar 4 tap **G3 B3 D4 C4 B3** at the same positions. Return to the beginning. Sing the final B into the returning A.",
           "C briefly rubs against G major. B settles the rub, then leads beautifully back to A.",
           "roll",
           4,
@@ -740,19 +737,19 @@ export const deluge: Setup = {
         [
           "Invert the chord",
           "GRID|PLAY",
-          "Draw A3 C4 E4 for half a bar and A3 C4 F4 for the next half. Compare bars 1 and 2 in Chord shapes.",
+          "Draw A2 C3 E3 for half a bar and A2 C3 F3 for the next half. Compare bars 1 and 2 in Chord shapes.",
           "The second stack is an inversion of F. F still names the chord when A sits at the bottom.",
         ],
         [
           "Change the ground",
           "SONG|GRID|V",
-          "On a separate bass clip put A2 under the first shape and F2 under the second. Then hold A2 beneath both.",
+          "On a separate bass clip play a low A under the first shape and F under the second. On Synth 003 use rows A3 and F3. Now hold the low A beneath both.",
           "A stationary low pitch beneath changing chords is a pedal. The jump down to F makes the change sound more definite.",
         ],
         [
           "Color the return",
           "GRID|AUD",
-          "Add G4 to A C E for one pass. Remove E and try A C G. Listen to the space left for the lead.",
+          "Add G3 to A C E for one pass. Remove E and try A C G. Listen to the space left for the lead.",
           "A C E G makes Am7. The fifth E is often easiest to spare. Keep C for the minor sound.",
         ],
       ),
@@ -764,7 +761,7 @@ export const deluge: Setup = {
         [
           "Choose two safe places",
           "AUD|GRID",
-          "Over Am put C5 on 1 and E5 on 9. Sing them twice. In A minor here choose Am and try C and E in the melody slots.",
+          "Over Am put C4 on 1 and E4 on 9. Sing them twice. In A minor here choose Am and try C and E in the melody slots.",
           "Both belong to Am. You can hold either one while deciding where to go.",
         ],
         [
@@ -1023,7 +1020,7 @@ export const deluge: Setup = {
         [
           "Contrast two engines",
           "SHIFT+SYNTH|SHIFT+ENGINE|SELECT|AUD",
-          "On an initialized spare synth open Synth Mode. Compare subtractive with FM. In FM raise one modulator’s level in the sound menu slowly while repeating E5.",
+          "On an initialized spare synth open Synth Mode. Compare subtractive with FM. In FM raise one modulator’s level in the sound menu slowly while repeating E4.",
           "A tiny amount adds brightness. A high amount can turn the pitch metallic. Shorten the release if notes pile up.",
         ],
         [

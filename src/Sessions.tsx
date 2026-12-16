@@ -1,4 +1,5 @@
 import { DelugeRoll } from "./DelugeRoll";
+import { factoryLibrary, neonPresets } from "./neon";
 import { Samples } from "./Samples";
 import { hasBank } from "./banks";
 import { stepPosition } from "./samplers";
@@ -151,6 +152,33 @@ export function Index({
     <div className="subpage">
       <div className="eyebrow">{c.name}</div>
       <h1>Control guide</h1>
+      {c.id === "deluge" && (
+        <details className="guide-details preset-guide">
+          <summary>Neon Tide · Factory presets</summary>
+          <p>
+            In an empty clip choose Kit or Synth and turn Select. The original
+            factory card uses numbers. The OLED card adds names. If your card
+            differs, try the listening tests below.
+          </p>
+          {neonPresets.map(({ part, bank, preset, listen }, i) => (
+            <div key={part}>
+              <b style={{ color: laneColor(c, i) }}>{part}</b>
+              <strong>
+                {bank} {preset}
+              </strong>
+              <span>{listen}</span>
+            </div>
+          ))}
+          <p>
+            The grid uses Deluge row names. Middle C is C3. Synth 003 plays two
+            octaves lower, so enter A3, F3, C4 and G3 to hear A1, F1, C2 and G1.
+            With another bass, match the preview by ear.
+          </p>
+          <a href={factoryLibrary} target="_blank" rel="noreferrer">
+            Factory library ↗
+          </a>
+        </details>
+      )}
       <details className="guide-details">
         <summary>Manual, firmware & notation</summary>
         <Guides c={c} />
@@ -361,6 +389,7 @@ export function SessionPanel({
   const notes = f === "keys" || f === "chords";
   const lanes = f === "tracks" || f === "loop" || f === "form";
   const form = f === "form";
+  const showPresets = c.id === "deluge" && lanes && !form;
   const kit = f === "kit";
   const channels =
     f === "pads"
@@ -476,7 +505,9 @@ export function SessionPanel({
           />
         ) : lanes ? (
           <>
-            <div className="lane-grid">
+            <div
+              className={showPresets ? "lane-grid preset-lanes" : "lane-grid"}
+            >
               <div>
                 {(form
                   ? c.id === "mpc"
@@ -494,6 +525,11 @@ export function SessionPanel({
               {c.layers.map(([name, tracks], i) => (
                 <button
                   key={name}
+                  aria-description={
+                    showPresets
+                      ? neonPresets[i].bank + " " + neonPresets[i].preset
+                      : undefined
+                  }
                   aria-pressed={solo === i}
                   disabled={form}
                   onClick={() => isolate(i)}
@@ -502,7 +538,12 @@ export function SessionPanel({
                     opacity: solo === -1 || solo === i ? 1 : 0.3,
                   }}
                 >
-                  <b>{name}</b>
+                  <b>
+                    {name}
+                    {showPresets && (
+                      <small aria-hidden="true">{neonPresets[i].preset}</small>
+                    )}
+                  </b>
                   {(form ? c.arrangement : c.progression.map(() => tracks)).map(
                     (parts, j) => (
                       <i
@@ -533,8 +574,17 @@ export function SessionPanel({
                           : c.id === "digitakt"
                             ? "Song row"
                             : "Scene") + " · 4 bars per column"
-                : "TAP A LAYER TO SOLO"}
+                : showPresets
+                  ? "Factory presets · Tap a layer to solo"
+                  : "TAP A LAYER TO SOLO"}
             </p>
+            {showPresets && (
+              <p className="preset-listen" aria-live="polite">
+                {solo < 0
+                  ? "Use Kit for drums and Synth for the other parts. Solo a browser preview for tips on choosing your own sound."
+                  : neonPresets[solo].listen}
+              </p>
+            )}
           </>
         ) : roll ? (
           <DelugeRoll

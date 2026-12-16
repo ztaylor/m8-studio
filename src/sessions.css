@@ -1333,6 +1333,60 @@
 .deluge {
   --art: url("/deluge.webp");
 }
+.preset-lanes > div:before,
+.preset-lanes b {
+  flex-basis: min(49%, 165px);
+  white-space: normal;
+  font-size: 12px;
+}
+.preset-lanes small {
+  display: block;
+  margin-top: 3px;
+  color: var(--body);
+  font:
+    500 12px/1.4 "Inter Variable",
+    sans-serif;
+}
+.preset-lanes i {
+  height: 34px;
+}
+.desk-display p.preset-listen,
+.preset-guide {
+  background: #181a2a;
+  border: 1px solid #32354b;
+  border-radius: 11px;
+  padding: 13px 16px;
+  text-align: left;
+  font:
+    450 14px/1.55 "Inter Variable",
+    sans-serif;
+  color: var(--body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.preset-guide p {
+  margin: 12px 0;
+}
+.preset-guide > div {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 3px 10px;
+  padding: 12px 0;
+  border-top: 1px solid #32354b;
+}
+.preset-guide b {
+  font: 600 13px var(--mono);
+}
+.preset-guide strong {
+  color: #f5f5fc;
+}
+.preset-guide span {
+  grid-column: 2;
+}
+.preset-guide a {
+  color: var(--mint);
+}
 @media (max-width: 700px) {
   .banner.deluge {
     background-image:

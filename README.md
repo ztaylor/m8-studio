@@ -42,7 +42,18 @@ In **Chord builder**, try **Am → Dm → F → Em**. Sing A over the first thre
 
 ## Inside the Deluge course
 
-[Neon Tide](https://ztaylor.github.io/pocket-tracks/#deluge) uses **one existing kit and three synth presets**. Choose a short bass, a pad that sustains and a clear lead by ear. No pack to install, preset numbers to match or audio to record. The diagram starts on OLED. Use the display switch for a seven-segment Deluge.
+[Neon Tide](https://ztaylor.github.io/pocket-tracks/#deluge) uses **one kit and three synths** from the [Deluge factory library](https://delugecommunity.com/guidebook/appendix/b-factory-library/). In an empty clip choose Kit or Synth and turn Select. These picks are optional. No pack to install or audio to record. The diagram starts on OLED. Use the display switch for a seven-segment Deluge.
+
+| Part | Factory pick | Try another sound by ear |
+| --- | --- | --- |
+| Kit | Kit **003 TR-909** | Find a short kick, a snare that cuts through on beats 2 and 4 and a tight closed hat. On this kit the rows are KICK, SNAR and HATC. |
+| Bass | Synth **003 Synthwave Bass** | Tap A twice, then F. Listen for two clear attacks and a lower note you can hum. |
+| Pad | Synth **136 Synthwave Pad** | Hold A and C and move E up to F. Can you hear both held notes through the change? |
+| Hook | Synth **021 80s TV Lead** | Play A C E C B over the pad. Listen for all five attacks with the volume low. |
+
+Open **Layer mixer** to solo a part and see its listening test. Find the whole list under **Reference → Neon Tide · Factory presets**. The browser plays an approximation. The kit and synth banks have separate numbering.
+
+**Why do the bass and hook both start on A3?** The grid shows the rows to play on the Deluge, where middle C is C3. The main oscillator of Synth 003 sounds two octaves lower. Its A3, F3, C4 and G3 rows give you A1, F1, C2 and G1. If you choose another patch, match the first A by ear. In A minor, move down two rows, up four, then down three.
 
 **Try this in Make a luminous pad.** Open **Chord shapes** and play the bright cells in the first column from bottom to top. Hold A and C in place and move E up one row to F. Switch between bars 1 and 2, then play **Hear changes**. Listen for the bass falling from A to F while the highest note rises. That's the whole first chord change.
 
@@ -156,6 +167,8 @@ The sampler courses were checked against these sources on December 15, 2026.
 - [Elektron Digitakt User Manual for OS 1.54](https://www.elektron.se/media/2026/10/Digitakt-User-Manual_ENG_OS1.54_260930.pdf) and [Digitakt support and downloads](https://www.elektron.se/support-downloads/digitakt).
 
 The Deluge course targets [community firmware 1.3.0 Derbyshire](https://github.com/SynthstromAudible/DelugeFirmware/releases/tag/v1.3.0), the [stable release](https://delugecommunity.com/downloads/) checked December 15, 2026. See [controls and navigation](https://delugecommunity.com/manual/device_overview/controls/), the [shortcut reference](https://delugecommunity.com/reference/shortcuts/) and [mixdown export](https://delugecommunity.com/features/audio_export/#mixdown-export). The living guide also describes nightly builds. Follow the version labels when comparing features.
+
+The four recommendations were checked against both [Synthstrom factory cards](https://synthstrom.com/product/deluge/) on December 16, 2026. The display and pitch mapping follow the community 1.3.0 code for [note names](https://github.com/SynthstromAudible/DelugeFirmware/blob/v1.3.0/src/deluge/util/functions.cpp#L1583-L1618) and [oscillator transposition](https://github.com/SynthstromAudible/DelugeFirmware/blob/v1.3.0/src/deluge/model/voice/voice.cpp#L418-L441). The trainer includes no factory samples or patch files.
 
 **Hardware feedback is especially welcome.** Browser tests cover all seven courses. A physical end-to-end playthrough is still needed. If a shortcut behaves differently, [report a correction](https://github.com/ztaylor/pocket-tracks/issues/new?template=correction.yml) with your model, firmware, lesson, step and starting view. For audio, layout or offline problems, [file a trainer bug](https://github.com/ztaylor/pocket-tracks/issues/new?template=bug.yml).
 
