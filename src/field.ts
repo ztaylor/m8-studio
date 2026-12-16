@@ -1,3 +1,4 @@
+import { soundLayers, soundGuides } from "./soundGuides.ts";
 import { musicLessons } from "./lessons/music.ts";
 import { fieldStudies } from "./lessons/field.ts";
 import {
@@ -11,6 +12,7 @@ import {
 const guide = "https://teenage.engineering/guides/op-1";
 const tape = pdf + 39,
   mix = pdf + 43;
+const [wash, bass, kit, air] = soundGuides.field.parts;
 export const field: Setup = {
   id: "field",
   name: "OP-1 field",
@@ -25,12 +27,7 @@ export const field: Setup = {
   swing: 0,
   progression: [0, 5, 2, 4],
   arrangement: [[4], [3, 4], [0, 1, 2, 3, 4], all, [3, 4, 5], [4]],
-  layers: [
-    ["T1 · Wash", [4]],
-    ["T2 · Bass", [3]],
-    ["T3 · Kit", [0, 1, 2]],
-    ["T4 · Air", [5]],
-  ],
+  layers: soundLayers("field"),
   grid: grid(
     [[1, 9], [5, 13], [3, 7, 11, 15], [1, 9], [1], [5, 9, 11]],
     [76, 79, 76],
@@ -48,7 +45,7 @@ export const field: Setup = {
           "SHIFT + TAPE",
           "TAPE STOP|SHIFT+TAPE",
           "Press **TAPE** and stop the transport. Hold **SHIFT** and tap **TAPE**. Look for a free slot among the eight tapes.",
-          "Each reel holds four stereo tracks. We’ll keep every part on its own track so you can change the arrangement with mutes.",
+          "Each reel holds four stereo tracks. Open **Layer mixer** to hear the four parts and see which presets to try. Keep each part on its own track so you can arrange with mutes.",
         ],
         [
           "Choose Studio 4-track",
@@ -102,23 +99,23 @@ export const field: Setup = {
         "keys",
         [
           "Load a wide sound",
-          "SYNTH → SHIFT + 1",
-          "SYNTH|SHIFT+N1|K1 K2 N1",
-          "Open slot 1’s browser. Turn blue to **Dimension**, ochre to a sustained preset, then confirm with 1. Play three white keys together.",
-          "If you only hear one pitch, choose a polyphonic preset. Listen for all three pitches to sustain.",
+          "SYNTH → SHIFT + 1 → BLUE → OCHRE → 1",
+          "SYNTH|SHIFT+N1|K1 K2|N1|na nc ne",
+          `Save any favorite slot edits first. Open Synth slot 1 with SHIFT + 1. Try **${wash.preset}**. Turn blue for the engine and ochre for the preset, then press 1 to load it.`,
+          wash.listen,
         ],
         [
           "Round off the front",
           "T2 → BLUE → ORANGE",
           "T2|K1 K4",
-          "Hold a chord. On **T2**, raise blue (attack) until the sound blooms just after your fingers land. Use orange (release) for a short tail.",
+          "Hold a chord. **T2** opens the envelope. This pad already swells. Adjust blue (attack) so the sound blooms just after your fingers land. Set a short tail with orange (release).",
           "Play two chords a beat apart. If you lose the second one, reduce release first.",
         ],
         [
           "Give it space",
           "SHIFT + T3 → BLUE → T3",
           "SHIFT+T3|K1 T3|K4",
-          "Select **Spring** with blue, confirm with T3, then keep the orange mix low. Tap T3 to compare bypass and active. Leave it active.",
+          "Replace the pad’s delay with **Spring**. Turn blue, confirm with T3 and keep the orange mix low. Tap T3 to compare bypass and active. Leave it active.",
           "This effect becomes part of the recording. We can add more space across the whole mix later.",
         ],
       ),
@@ -188,10 +185,10 @@ export const field: Setup = {
         "bass",
         [
           "Choose a round bass",
-          "SYNTH → SHIFT + 2",
-          "SYNTH|SHIFT+N2|K1 K2 N2|na nf nc ne|LEFT",
-          "Use slot 2 for a simple bass. Play A, F, C, E. Use the left arrow in Synth to find a low octave.",
-          "If a low note disappears on small speakers, go up one octave before adding volume.",
+          "SYNTH → SHIFT + 2 → BLUE → OCHRE → 2",
+          "SYNTH|SHIFT+N2|K1 K2|N2|na nf nc ne|LEFT RIGHT",
+          `Try **${bass.preset}** in Synth slot 2. Turn blue, then ochre and confirm with 2. Play A, F, C, E. This preset starts low. Use the arrows if needed.`,
+          bass.listen,
         ],
         [
           "Play on one and three",
@@ -217,10 +214,10 @@ export const field: Setup = {
         "beat",
         [
           "Find three hits",
-          "DRUM → SHIFT + 1",
-          "DRUM|SHIFT+N1|K1 K2 N1",
-          "Choose a drum kit with blue and ochre, confirm with 1. Find a soft kick, a snare and a closed hat. Write their keys in Notebook.",
-          "Try the sounds against the pad. A short snare leaves room for a long chord.",
+          "DRUM → SHIFT + 1 → BLUE → OCHRE → 1",
+          "DRUM|SHIFT+N1|K1 K2|N1",
+          `Try **${kit.preset}**. Turn blue for the engine, ochre for the kit and confirm with 1. Drum slot 1 is separate from Synth slot 1. Find kick, snare and closed hat and note their keys in Notebook.`,
+          kit.listen,
         ],
         [
           "Track the backbeat",
@@ -244,10 +241,10 @@ export const field: Setup = {
         "lead",
         [
           "Give it a voice",
-          "SYNTH → SHIFT + 3",
-          "SYNTH|SHIFT+N3|K1 K2 N3|ne nG",
-          "Choose a bright, mellow preset in slot 3. Play **E G E** an octave above your pad. Leave beat one empty.",
-          "E belongs to Am, C and Em. Against F it rubs against the root. For a settled ending, try F instead of E there.",
+          "SYNTH → SHIFT + 3 → BLUE → OCHRE → 3",
+          "SYNTH|SHIFT+N3|K1 K2|N3|ne nG",
+          `Try **${air.preset}** in Synth slot 3. Turn blue, then ochre and confirm with 3. Play **E G E** an octave above your pad. Over F, try ending on F instead of E to hear the tension resolve.`,
+          air.listen,
         ],
         [
           "Make it shimmer",

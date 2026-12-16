@@ -1,3 +1,4 @@
+import { soundLayers, soundGuides } from "./soundGuides.ts";
 import { musicLessons } from "./lessons/music.ts";
 import { xyStudies } from "./lessons/xy.ts";
 import { type Setup, grid, chapter, lesson, all } from "./session.ts";
@@ -5,6 +6,7 @@ const guide = "https://teenage.engineering/guides/op-xy";
 const seq = guide + "/sequencer",
   arrange = guide + "/arrange",
   instrument = guide + "/instrument";
+const [kit, bass, pad, pluck] = soundGuides.xy.parts;
 export const xy: Setup = {
   id: "xy",
   name: "OP-XY",
@@ -19,12 +21,7 @@ export const xy: Setup = {
   swing: 0,
   progression: [0, 4, 5, 3],
   arrangement: [[4], [0, 1, 2, 4], [0, 1, 2, 3, 4], all, [4, 5], all],
-  layers: [
-    ["1 · Kit", [0, 1, 2]],
-    ["3 · Bass", [3]],
-    ["7 · Pad", [4]],
-    ["8 · Pluck", [5]],
-  ],
+  layers: soundLayers("xy"),
   grid: grid(
     [
       [1, 5, 9, 13],
@@ -48,8 +45,8 @@ export const xy: Setup = {
           "Start a version",
           "PROJECT → M2 → HOLD M1",
           "PROJECT|M2|M1",
-          "Press PROJECT and use M2 to save your previous work. Hold M1 for a new project. Use the standard starting sounds for this walkthrough.",
-          "M1–M4 are the four module keys. The numbered track buttons choose parts, and the row of 16 steps sets timing.",
+          "Press PROJECT and use M2 to save your previous work. Hold M1 for a new project. Start with empty sequences. We’ll use 1 for drums, 3 for bass, 7 for chords and 8 for the hook.",
+          "M1–M4 are the module keys. The numbered tracks choose parts and the 16 steps set timing. Open **Layer mixer** to see the four preset picks.",
         ],
         [
           "Give it a name",
@@ -60,10 +57,10 @@ export const xy: Setup = {
         ],
         [
           "Find your tracks",
-          "INSTRUMENT → 1",
-          "INSTRUMENT|T1 T3 T7 T8",
-          "Select instrument track 1 and audition the keyboard. Try 3 for bass, 7 for strings and 8 for a pad that we’ll replace with a pluck. Return to 1.",
-          "If your template differs, hold SHIFT and press a track in Instrument to pick a suitable preset. Start with empty sequences.",
+          "INSTRUMENT → SHIFT + 1 → DARK GRAY → MID GRAY",
+          "INSTRUMENT|SHIFT+T1|K1 K2|nf ng Z4",
+          `Try **${kit.preset}** on track 1. In Instrument hold SHIFT and press 1. Click dark gray if needed for category view. Turn it to drum. Turn mid gray to boop and click to load.`,
+          kit.listen,
         ],
       ),
       lesson(
@@ -82,7 +79,7 @@ export const xy: Setup = {
           "Place the kick",
           "LOW F → 1 5 9 13",
           "nf|S1 S5 S9 S13|PLAY",
-          "Tap low F for the kick on the stock kit. Tap step buttons 1, 5, 9 and 13. Press PLAY.",
+          "Tap low F for the boop kick. If you changed kits, use the kick key you found. Tap step buttons 1, 5, 9 and 13. Press PLAY.",
           "XY remembers the last note you played. Hold a lit step to check its keyboard note.",
         ],
         [
@@ -103,10 +100,10 @@ export const xy: Setup = {
         "chords",
         [
           "Choose the pad",
-          "INSTRUMENT → 7 → M2",
-          "INSTRUMENT T7 M2|SHIFT+K1",
-          "Choose a sustained pad on 7. Hold SHIFT on the M2 page and use dark gray for **poly** so several notes can ring together.",
-          "Play A C E simultaneously. If the last note cuts off the others, check poly mode.",
+          "INSTRUMENT → SHIFT + 7 → M2",
+          "INSTRUMENT|SHIFT+T7|K1 K2|M2|SHIFT+K1",
+          `Try **${pad.preset}** on 7. Turn dark gray for the category, then turn and click mid gray for the preset. On the M2 page hold SHIFT and turn dark gray to **poly**.`,
+          pad.listen,
         ],
         [
           "Slow just this track",
@@ -158,10 +155,10 @@ export const xy: Setup = {
         "bass",
         [
           "Give it four bars",
-          "INSTRUMENT → 3 → BAR + +",
-          "INSTRUMENT T3|BAR+PLUS",
-          "On track 3 keep the original step scale. Hold BAR and tap plus three times for four bars total. Tap BAR until you see bar 1.",
-          "This time each bar is a separate row. The pad and bass will meet again after four bars.",
+          "INSTRUMENT → SHIFT + 3 → BAR + PLUS × 3",
+          "INSTRUMENT|SHIFT+T3|K1 K2|BAR+PLUS|BAR",
+          `Try **${bass.preset}** on track 3. Turn dark gray to bass, then turn and click mid gray. Keep the original step scale. Hold BAR and tap plus three times for four bars total. Tap BAR until you see bar 1.`,
+          bass.listen,
         ],
         [
           "Cut a pocket",
@@ -186,10 +183,10 @@ export const xy: Setup = {
         "lead",
         [
           "Pick a contrast",
-          "INSTRUMENT → SHIFT + 8",
-          "INSTRUMENT|SHIFT+T8|ne nc na nd",
-          "Load a short, bright sound on 8. Leave its pattern one bar long at the original scale. Play high E C A D.",
-          "Use the same white keys as the pad. Raising the register keeps them audible.",
+          "INSTRUMENT → SHIFT + 8 → DARK GRAY → MID GRAY",
+          "INSTRUMENT|SHIFT+T8|K1 K2|PLUS|ne nc na nd",
+          `Try **${pluck.preset}** on 8. Turn dark gray to pluck, then turn and click mid gray. Keep one bar at the original scale. Press + if you need a higher octave.`,
+          pluck.listen,
         ],
         [
           "Place the four notes",

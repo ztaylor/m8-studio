@@ -1,5 +1,5 @@
 import { DelugeRoll } from "./DelugeRoll";
-import { factoryLibrary, neonPresets } from "./neon";
+import { soundGuides } from "./soundGuides";
 import { Samples } from "./Samples";
 import { hasBank } from "./banks";
 import { stepPosition } from "./samplers";
@@ -141,44 +141,61 @@ export function Guides({ c }: { c: Course }) {
     </div>
   );
 }
-export function Index({
-  c,
-  open,
-}: {
-  c: Course;
-  open: (n: number, i?: number) => void;
-}) {
+type GuideProps = { c: Course; open: (lesson: number, step?: number) => void };
+const lessonSteps = (c: Course) =>
+  c.lessons.flatMap((l, n) => l.steps.map((s, i) => ({ s, l, n, i })));
+export function SoundGuide({ c, open }: GuideProps) {
+  const guide = soundGuides[c.id];
+  const steps = lessonSteps(c);
+  return (
+    <details className="guide-details preset-guide">
+      <summary>
+        {c.song} · {guide.title}
+      </summary>
+      <p>{guide.intro}</p>
+      {guide.parts.map(({ part, bank, preset, listen, tracks, step }, i) => {
+        const target = steps.find(({ s }) => s.title === step);
+        return (
+          <button
+            key={part}
+            disabled={!target}
+            title={step}
+            aria-label={part + " · " + preset + " · Open " + step}
+            aria-describedby={"listen-" + i}
+            onClick={() => target && open(target.n, target.i)}
+          >
+            <b
+              style={{
+                color: c.id === "m8" ? colors[tracks[0]] : laneColor(c, i),
+              }}
+            >
+              {part}
+            </b>
+            <strong>
+              {preset} <small>{bank}</small>
+            </strong>
+            <ChevronRight size={17} aria-hidden="true" />
+            <span id={"listen-" + i}>{listen}</span>
+          </button>
+        );
+      })}
+      <p>{guide.note}</p>
+      <footer>
+        {guide.links.map(([label, url]) => (
+          <a key={url} href={url} target="_blank" rel="noreferrer">
+            {label} ↗
+          </a>
+        ))}
+      </footer>
+    </details>
+  );
+}
+export function Index({ c, open }: GuideProps) {
   return (
     <div className="subpage">
       <div className="eyebrow">{c.name}</div>
       <h1>Control guide</h1>
-      {c.id === "deluge" && (
-        <details className="guide-details preset-guide">
-          <summary>Neon Tide · Factory presets</summary>
-          <p>
-            In an empty clip choose Kit or Synth and turn Select. The original
-            factory card uses numbers. The OLED card adds names. If your card
-            differs, try the listening tests below.
-          </p>
-          {neonPresets.map(({ part, bank, preset, listen }, i) => (
-            <div key={part}>
-              <b style={{ color: laneColor(c, i) }}>{part}</b>
-              <strong>
-                {bank} {preset}
-              </strong>
-              <span>{listen}</span>
-            </div>
-          ))}
-          <p>
-            The grid uses Deluge row names. Middle C is C3. Synth 003 plays two
-            octaves lower, so enter A3, F3, C4 and G3 to hear A1, F1, C2 and G1.
-            With another bass, match the preview by ear.
-          </p>
-          <a href={factoryLibrary} target="_blank" rel="noreferrer">
-            Factory library ↗
-          </a>
-        </details>
-      )}
+      <SoundGuide c={c} open={open} />
       <details className="guide-details">
         <summary>Manual, firmware & notation</summary>
         <Guides c={c} />
@@ -187,40 +204,31 @@ export function Index({
     </div>
   );
 }
-export function StepIndex({
-  c,
-  open,
-}: {
-  c: Course;
-  open: (n: number, i?: number) => void;
-}) {
+export function StepIndex({ c, open }: GuideProps) {
   const [q, set] = useState("");
   const [chapter, filter] = useState(-1);
-  const hits = c.lessons
-    .flatMap((l, n) => l.steps.map((s, i) => ({ s, l, n, i })))
+  const query = q.trim().toLowerCase();
+  // A pasted browser path should match one complete path, even when
+  // another step mentions the same engine and part separately.
+  const terms = query.includes("→") ? [query] : query.split(/\s+/);
+  const hits = lessonSteps(c)
     .filter(({ l }) => chapter < 0 || l.group === chapter)
-    .filter(({ l, s }) =>
-      q
-        .trim()
-        .toLowerCase()
-        .split(/\s+/)
-        .every((w) =>
-          [
-            c.chapters[l.group].title,
-            l.title,
-            l.goal,
-            s.keys,
-            s.view,
-            s.example?.join(" "),
-            s.body,
-            s.tip,
-            s.title,
-          ]
-            .join(" ")
-            .toLowerCase()
-            .includes(w),
-        ),
-    );
+    .filter(({ l, s }) => {
+      const text = [
+        c.chapters[l.group].title,
+        l.title,
+        l.goal,
+        s.keys,
+        s.view,
+        s.example?.join(" "),
+        s.body,
+        s.tip,
+        s.title,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return terms.every((w) => text.includes(w));
+    });
   return (
     <>
       <label className="filter">
@@ -389,7 +397,8 @@ export function SessionPanel({
   const notes = f === "keys" || f === "chords";
   const lanes = f === "tracks" || f === "loop" || f === "form";
   const form = f === "form";
-  const showPresets = c.id === "deluge" && lanes && !form;
+  const showPresets = lanes && !form;
+  const sounds = soundGuides[c.id];
   const kit = f === "kit";
   const channels =
     f === "pads"
@@ -527,7 +536,7 @@ export function SessionPanel({
                   key={name}
                   aria-description={
                     showPresets
-                      ? neonPresets[i].bank + " " + neonPresets[i].preset
+                      ? sounds.parts[i].bank + " " + sounds.parts[i].preset
                       : undefined
                   }
                   aria-pressed={solo === i}
@@ -535,13 +544,13 @@ export function SessionPanel({
                   onClick={() => isolate(i)}
                   style={{
                     color: laneColor(c, i),
-                    opacity: solo === -1 || solo === i ? 1 : 0.3,
+                    opacity: solo === -1 || solo === i ? 1 : 0.7,
                   }}
                 >
                   <b>
                     {name}
                     {showPresets && (
-                      <small aria-hidden="true">{neonPresets[i].preset}</small>
+                      <small aria-hidden="true">{sounds.parts[i].preset}</small>
                     )}
                   </b>
                   {(form ? c.arrangement : c.progression.map(() => tracks)).map(
@@ -574,15 +583,13 @@ export function SessionPanel({
                           : c.id === "digitakt"
                             ? "Song row"
                             : "Scene") + " · 4 bars per column"
-                : showPresets
-                  ? "Factory presets · Tap a layer to solo"
-                  : "TAP A LAYER TO SOLO"}
+                : sounds.title + " · Tap a layer to solo"}
             </p>
             {showPresets && (
               <p className="preset-listen" aria-live="polite">
                 {solo < 0
-                  ? "Use Kit for drums and Synth for the other parts. Solo a browser preview for tips on choosing your own sound."
-                  : neonPresets[solo].listen}
+                  ? "Tap a part for a listening test. Tap again to hear the mix. The browser approximates the parts. Try the sounds on your instrument."
+                  : sounds.parts[solo].listen}
               </p>
             )}
           </>

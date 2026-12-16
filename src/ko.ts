@@ -1,3 +1,4 @@
+import { soundLayers, soundGuides } from "./soundGuides.ts";
 import { musicLessons } from "./lessons/music.ts";
 import { koStudies } from "./lessons/ko.ts";
 import { type Setup, grid, chapter, lesson, all } from "./session.ts";
@@ -5,6 +6,7 @@ const guide = "https://teenage.engineering/guides/ep-133";
 const modes = guide + "/modes",
   record = guide + "/play-and-record",
   functions = guide + "/functions";
+const [kit, bass, stabs, chops] = soundGuides.ko.parts;
 export const ko: Setup = {
   id: "ko",
   name: "K.O. II",
@@ -19,12 +21,7 @@ export const ko: Setup = {
   swing: 0.55,
   progression: [0, 0, 0, 0],
   arrangement: [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2, 3, 4], all, [3, 4, 5], all],
-  layers: [
-    ["A · Kit", [0, 1, 2]],
-    ["B · Bass", [3]],
-    ["C · Stabs", [4]],
-    ["D · Chops", [5]],
-  ],
+  layers: soundLayers("ko"),
   grid: grid(
     [
       [1, 7, 10, 16],
@@ -73,17 +70,17 @@ export const ko: Setup = {
         "kit",
         [
           "Load a kick",
-          "SOUND → A → 1 → − / +",
-          "SOUND A P1|MINUS PLUS",
-          "In SOUND select A then pad 1. Use minus or plus to browse. On a stock library kicks are in **1–99**. Choose a chesty kick with a blunt top and short tail.",
-          "For the Sun Cut kit, open **Samples → ZIP** and follow **Load onto K.O. II**. Hold SOUND and type the imported kick’s number.",
+          "SOUND → A → 1 → HOLD SOUND + 018",
+          "SOUND A P1|SOUND+P0 P1 P8|MINUS PLUS",
+          "Select group A, pad 1. Hold SOUND and type **018 kick thud**. If the factory numbers differ, use − / + to browse **1–99** for a chesty kick with a short tail.",
+          "Using Sun Cut instead? Open **Samples → ZIP** and follow **Load onto K.O. II**. Use the number assigned to **SCKICK**.",
         ],
         [
           "Fill the row",
-          "2 → − / + → 3 → − / +",
-          "P2 MINUS PLUS|P3 MINUS PLUS",
-          "Select pad 2 and choose a snare from **100–199**. Select 3 and try hats in **200–299**. Look for a dry, cracking snare and a short, grainy closed hat. Play 1, 3, 2, 3.",
-          "Using the bank? Assign SCSNR to A2 and SCHAT to A3. Those are pads in group A. Your sound slot numbers may differ.",
+          "2 → HOLD SOUND + 121 → 3 → HOLD SOUND + 216",
+          "P2|SOUND+P1 P2 P1|P3|SOUND+P2 P1 P6",
+          "Try **121 snare vinyl** on A2 and **216 crunch hat 2** on A3. Browse 100–199 for snares and 200–299 for hats, or use SCSNR and SCHAT from the bank.",
+          kit.listen,
         ],
         [
           "Pull the hat back",
@@ -137,10 +134,10 @@ export const ko: Setup = {
         ],
         [
           "Choose a bass",
-          "SOUND → B → 1",
-          "SOUND B P1|MINUS PLUS|MAIN",
-          "Browse **400–499** with minus or plus. Pick a clean single pitch with a short tail. Press MAIN, tap B then pad 1.",
-          "Or assign **SCBASS** to B1. It plays A2 at its original pitch. Check against the A in Samples and adjust SOUND Y if needed.",
+          "SOUND → B → 1 → HOLD SOUND + 408",
+          "SOUND B P1|SOUND+P4 P0 P8|MINUS PLUS|MAIN",
+          `Try **${bass.preset}** on B1, browse 400–499 or use **SCBASS** (A2). Press MAIN, tap B then pad 1. Check against A in Samples and adjust SOUND Y if needed.`,
+          bass.listen,
           "keys",
         ],
         [
@@ -187,10 +184,10 @@ export const ko: Setup = {
         "chords",
         [
           "Choose a short key",
-          "SOUND → C → 1 → MAIN",
-          "SOUND C P1|MINUS PLUS|SHIFT+SOUND|X",
-          "Browse the 500s for a single, slightly rough electric piano note with a short decay. Press SHIFT + SOUND, use − / + for Sound mode, and set X to **Key** for polyphony.",
-          "Use **SCKEYS** on C1 for the single A3. The **SCSTAB** on C2 already contains C, E and G. Play it once outside KEYS to hear the shape you’re about to build.",
+          "SOUND → C → 1 → HOLD SOUND + 502",
+          "SOUND C P1|SOUND+P5 P0 P2|SHIFT+SOUND|MINUS PLUS|X",
+          `Try **${stabs.preset}** on C1, browse the 500s or use **SCKEYS** (A3). Press SHIFT + SOUND, use − / + for Sound mode and set X to **Key** for polyphony.`,
+          `${stabs.listen} The bank’s SCSTAB on C2 already contains C E G.`,
         ],
         [
           "Hear Am7 in two pieces",
@@ -258,7 +255,7 @@ export const ko: Setup = {
           "HOLD D + − / +",
           "D+MINUS PLUS|MINUS PLUS",
           "Hold D and select **EQU** with minus or plus. Release D and set four slices with minus or plus. Audition from the bottom left.",
-          "SCCHOP has four equal sections. Listen for a clear attack at the start of each. Attack mode works better for uneven drum transients.",
+          `${chops.listen} For uneven drum transients try Attack mode instead.`,
         ],
         [
           "Tidy the edges",

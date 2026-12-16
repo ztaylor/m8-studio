@@ -1,3 +1,4 @@
+import { soundGuides } from "./soundGuides";
 import { Music } from "./Music";
 import { useEffect, useState } from "react";
 import {
@@ -90,6 +91,7 @@ export function Practice({
   const [swing, setSwing] = useState(0);
   const [muted, setMuted] = useState<number[]>([]);
   const [solo, setSolo] = useState(-1);
+  const recipe = soundGuides.m8.parts[solo];
   const [voice, setVoice] = useState(3);
   const [insert, setInsert] = useState(45);
   const [reset, setReset] = useState(false);
@@ -353,6 +355,14 @@ export function Practice({
                 ))}
               </div>
             </div>
+            {recipe && (
+              <p className="preset-listen" aria-live="polite">
+                <strong>
+                  {recipe.bank} · {recipe.preset}
+                </strong>{" "}
+                {recipe.listen}
+              </p>
+            )}
             <div className="paint">
               {voice < 3 ? <Drum size={18} /> : <Music2 size={18} />}
               <b>{names[voice]}</b>

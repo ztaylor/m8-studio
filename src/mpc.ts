@@ -1,3 +1,4 @@
+import { soundLayers } from "./soundGuides.ts";
 import { all, chapter, grid, type Setup } from "./session.ts";
 import { addenda, manuals, workshop } from "./samplers.ts";
 const lab = workshop("mpc");
@@ -16,12 +17,7 @@ export const mpc: Setup = {
   swing: 0.48,
   progression: [0, 5, 3, 4],
   arrangement: [[4], [0, 1, 2, 3, 4], all, [3, 4], all, [4]],
-  layers: [
-    ["01 Kit", [0, 1, 2]],
-    ["02 Bass", [3]],
-    ["03 Keys", [4]],
-    ["04 Lead", [5]],
-  ],
+  layers: soundLayers("mpc"),
   grid: grid(
     [
       [1, 7, 11, 16],
@@ -104,18 +100,18 @@ export const mpc: Setup = {
           "Complete the bottom row",
           "SHIFT+N4|F6|P2 P3 P4|F5",
           "Make three separate mono takes. Keep Snare on A02, Hat on A03 and A2 Bass on A04. Use short distinct names like VLSNR, VLHAT and VLBASS. Meter each source first.",
-          "One second apiece gives each sound a little air. Press OPEN WINDOW on Sample to check remaining time.",
+          "Try a dry snare and a hat that stays crisp on soft taps. Match the bass to A2 in Samples. Play it with the kick, then alone. Can you hum the pitch both times?",
         ],
         [
           "Put chords under four fingers",
           "P5 P6 P7 P8",
-          "Sample Am, F, Dm and Em separately to A05, A06, A07 and A08 in order. Name each after its chord. Play one per four foot taps.",
-          "A chord can be several notes baked into one sound. Later we will move the bass independently of that recording.",
+          "Sample Am, F, Dm and Em separately to A05, A06, A07 and A08. Use **VLAM, VLF, VLDM, VLEM** in order. Play one per four foot taps.",
+          "Each pad holds a whole chord. Try piano hits with a little room sound. If Am still rings over F, trim its tail. Later the bass will move independently.",
         ],
         [
           "Reserve one pitched note",
           "P9|MAIN|P1 P2 P3 P4",
-          "Sample A4 Lead to A09. Return to Main. Play the bottom row, then the middle row and A09. Turn up gently if you hear nothing.",
+          "Sample A4 Lead to A09 as **VLLEAD**. For your own sound, match one note to A4 and listen for a steady pitch as it fades. Return to Main. Check the bottom row, middle row and A09.",
           "Nine one-second mono sounds use about 794 kB of sample data. The original 2 MB machine holds about 22 seconds mono.",
           117,
         ],

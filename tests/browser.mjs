@@ -1,3 +1,4 @@
+import { soundGuides } from "../src/soundGuides.ts";
 import { bankInfo, bankPads, hasBank } from "../src/banks.ts";
 import { unzipSync } from "fflate";
 import { join } from "node:path";
@@ -45,6 +46,26 @@ try {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const click = (name) => button(name).click();
   const h1 = page.locator("h1");
+  const checkSoundGuide = async (id) => {
+    const guide = page.locator(".preset-guide");
+    const { parts, title } = soundGuides[id];
+    await expect(guide.locator("summary")).toContainText(title);
+    await guide.locator("summary").click();
+    await expect(guide.locator("strong")).toContainText(
+      parts.map((p) => p.preset),
+    );
+    await expect(guide.locator("span")).toHaveText(parts.map((p) => p.listen));
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      id + " sounds",
+    ).toBe(390);
+    if (id === "deluge") await expect(guide).toContainText("Middle C is C3");
+    await guide.getByRole("button").last().click();
+    await expect(page.locator("article h2")).toHaveText(parts.at(-1).step);
+    await click("Reference");
+    await page.setViewportSize({ width: 1280, height: 800 });
+  };
   const home = page.getByRole("link", { name: "Pocket Tracks home" });
   const courseLink = (id) => page.locator('.course-link[href="#' + id + '"]');
   await expect(h1).toHaveText("Choose your course.");
@@ -265,6 +286,12 @@ try {
   await click("Play loop");
   await page.waitForFunction(() => window.sounding?.());
   await click("Mute Kick");
+  for (const part of soundGuides.m8.parts) {
+    await click("Solo " + part.part);
+    await expect(page.locator(".preset-listen")).toContainText(part.listen);
+    await click("Solo " + part.part);
+    await expect(page.locator(".preset-listen")).toHaveCount(0);
+  }
   await click("Solo Bass");
   await click("Bass row 1");
   await expect(button("Bass row 1")).toHaveAttribute("aria-pressed", "true");
@@ -280,6 +307,7 @@ try {
   await click("Push ahead");
   await page.waitForFunction(() => window.sounding?.());
   await click("Reference");
+  await checkSoundGuide("m8");
   await click("Lessons");
   await page
     .getByLabel("Filter by chapter")
@@ -476,20 +504,25 @@ try {
       "Step 7D",
     );
     await click("Layer mixer");
-    if (c.id === "deluge") {
-      const presets = page.locator(".preset-lanes small");
-      await expect(presets).toHaveText([
-        "003 TR-909",
-        "003 Synthwave Bass",
-        "136 Synthwave Pad",
-        "021 80s TV Lead",
-      ]);
-      await click("Pad");
-      await expect(page.locator(".preset-listen")).toContainText(
-        "three voices",
+    const { parts } = soundGuides[c.id];
+    await expect(page.locator(".preset-lanes small")).toHaveText(
+      parts.map((p) => p.preset),
+    );
+    for (const part of parts) {
+      await click(part.part);
+      await expect(page.locator(".preset-listen")).toHaveText(part.listen);
+      await expect(button(part.part)).toHaveAccessibleDescription(
+        part.bank + " " + part.preset,
       );
-      await click("Pad");
     }
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      c.id + " mixer",
+    ).toBe(390);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await click(parts.at(-1).part);
+    await expect(page.locator(".preset-listen")).toContainText("Tap again");
     await click("Play layers");
     await page.waitForFunction(() => window.sounding?.());
     await click(c.layers[0][0]);
@@ -616,14 +649,12 @@ try {
     await expect(page.getByLabel("Chord 1", { exact: true })).toHaveValue("6");
     await click("Reset");
     await click("Reference");
-    if (c.id === "deluge") {
-      await page.locator(".preset-guide summary").click();
-      await expect(page.locator(".preset-guide strong")).toHaveCount(4);
-      await expect(page.locator(".preset-guide")).toContainText(
-        "Middle C is C3",
-      );
-      await page.locator(".filter input").fill("136 Synthwave Pad");
-      await expect(page.locator(".control-guide button")).toHaveCount(1);
+    await checkSoundGuide(c.id);
+    if (["field", "xy", "deluge"].includes(c.id)) {
+      for (const { preset } of parts) {
+        await page.locator(".filter input").fill(preset);
+        await expect(page.locator(".control-guide button")).toHaveCount(1);
+      }
       await page.locator(".filter input").fill("");
     }
     const selector = page.getByLabel("Filter by chapter");

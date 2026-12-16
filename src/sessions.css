@@ -1347,9 +1347,13 @@
     500 12px/1.4 "Inter Variable",
     sans-serif;
 }
+.preset-lanes:has([aria-pressed="true"]) button[aria-pressed="false"] i {
+  opacity: 0.45;
+}
 .preset-lanes i {
   height: 34px;
 }
+p.preset-listen,
 .desk-display p.preset-listen,
 .preset-guide {
   background: #181a2a;
@@ -1367,13 +1371,24 @@
 .preset-guide p {
   margin: 12px 0;
 }
-.preset-guide > div {
+.preset-guide > button {
   display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  grid-template-columns: 80px minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 3px 10px;
   padding: 12px 0;
   border-top: 1px solid #32354b;
+}
+.preset-guide > button:is(:hover, :focus-visible) strong,
+.preset-guide svg {
+  color: var(--mint);
+}
+.preset-guide svg {
+  align-self: center;
 }
 .preset-guide b {
   font: 600 13px var(--mono);
@@ -1381,13 +1396,27 @@
 .preset-guide strong {
   color: #f5f5fc;
 }
+.preset-guide small {
+  display: inline-block;
+  margin-left: 4px;
+  font: 500 12px/1.5 var(--mono);
+  color: var(--body);
+}
 .preset-guide span {
   grid-column: 2;
+}
+.preset-guide footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
 }
 .preset-guide a {
   color: var(--mint);
 }
 @media (max-width: 700px) {
+  .preset-guide span {
+    grid-column: 1/-1;
+  }
   .banner.deluge {
     background-image:
       linear-gradient(90deg, #080922e6, #08092291 54%, transparent 84%),

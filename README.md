@@ -40,6 +40,25 @@ On the [M8](https://ztaylor.github.io/pocket-tracks/#m8), open **Playground → 
 
 In **Chord builder**, try **Am → Dm → F → Em**. Sing A over the first three chords and step down to G on the last. The builder gives you the phrase and transpose values for the bass and pad you make in the course. The **Pattern editor** lets you mute parts, move notes and compare straight and swung timing.
 
+## Choose sounds for the song
+
+Open **Reference** and expand the entry named after your song. Choose a sound to jump to the step where you set it up. For a quick comparison, open **Layer mixer** in the first lesson, play the layers and tap a part. Read its listening test, try a sound on your instrument, then tap again to hear the whole mix. On M8, solo a row with **S** in the Playground pattern editor to see its instrument recipe.
+
+| Part | [Slow Bloom · OP-1 field](https://ztaylor.github.io/pocket-tracks/#field) | [Polar Drift · OP-XY](https://ztaylor.github.io/pocket-tracks/#xy) |
+| --- | --- | --- |
+| Drums | Tape 3 · Drum 1 · **DBox → LO-FI** | Track 1 · **drum → boop** |
+| Bass | Tape 2 · Synth 2 · **FM → sub bass** | Track 3 · **bass → shoulder** |
+| Chords | Tape 1 · Synth 1 · **Dimension → pad** | Track 7 · **strings → draemy** |
+| Hook | Tape 4 · Synth 3 · **Dimension → celesta** | Track 8 · **pluck → dielectric** |
+
+**OP-1 field** · In Synth or Drum, press **Shift + slot**. Turn blue to choose the engine, ochre to choose the preset, then press the slot again. The slot numbers above are suggested destinations. Drum 1 and Synth 1 can coexist. For the wash, hold A C E for four clicks and move just E up to F. If you lose the change, try a shorter release before you look for another pad. See the [sound browser](https://assets.teenage.engineering/_img/69f248938d433104c4dd1846_original.pdf#page=9), [drum browser](https://assets.teenage.engineering/_img/69f248938d433104c4dd1846_original.pdf#page=35) and [community preset inventory](https://gist.github.com/dlarsen5/34320172ae5f5d76b0465b16a2d43b6b).
+
+**OP-XY** · In Instrument, press **Shift + track**. Click dark gray if needed to browse categories, turn it to the category and turn and click mid gray to load the preset. Try two bass sounds over the same drum loop. Can you hear separate attacks on steps 9 and 11 at low volume? Keep the one that leaves room for the kick. The names come from a [new project captured on OS 1.1.33](https://github.com/NeoVand/op-xy-agent/blob/main/knowledge/presets/new-project.json). We load the track 6 pluck onto track 8 for this song. See the [preset controls](https://teenage.engineering/guides/op-xy/instrument) and [starting drum keys](https://teenage.engineering/guides/op-xy/get-started).
+
+**K.O. II** · In [Sun Cut](https://ztaylor.github.io/pocket-tracks/#ko), try **018 kick thud**, **121 snare vinyl** and **216 crunch hat 2** on A1–3, **408 e bass pick** on B1 and **502 wurli clean** on C1. Record your own four words for group D or use SCCHOP. The numbers come from the EP-133 factory library 1.1.0 in the [EP Sample Tool](https://teenage.engineering/apps/ep-sample-tool). If your slots differ, [browse by ear](https://teenage.engineering/guides/ep-133/modes) or use the Sun Cut WAVs. Check the pitched parts against A before recording.
+
+The browser synthesizes its own examples. Factory libraries and project templates can vary. All the listening tests work with sounds you already have.
+
 ## Inside the Deluge course
 
 [Neon Tide](https://ztaylor.github.io/pocket-tracks/#deluge) uses **one kit and three synths** from the [Deluge factory library](https://delugecommunity.com/guidebook/appendix/b-factory-library/). In an empty clip choose Kit or Synth and turn Select. These picks are optional. No pack to install or audio to record. The diagram starts on OLED. Use the display switch for a seven-segment Deluge.
@@ -74,6 +93,8 @@ Unzip first. Keep `MAP.TXT` nearby for the filenames, pad assignments and import
 **Try this on Sun Cut.** Play the C–E–G stab on C2 alone. Add the A bass on B1 and listen to it become Am7. Then use the single piano note on C1 in KEYS to build the same chord yourself. Leave out G and hear what changes.
 
 ## Inside the sampler courses
+
+For **Velvet Line** and **Glass Signal**, keep the bank’s A2 bass, A4 lead and chord order when substituting sounds. The MPC2000 uses those notes as the starting pitches for 16 Levels. The Digitakt recalls different chord samples on one track. Try the [Digitakt manual’s drum examples](https://www.elektron.se/media/2026/10/Digitakt-User-Manual_ENG_OS1.54_260930.pdf#page=64) **BD Velvet**, **SD Digit** and **HH Digit** if available. The kick should leave enough space to hear the bass arrive on step 3.
 
 | Course | Try this first | Go deeper |
 | --- | --- | --- |
@@ -168,7 +189,7 @@ The sampler courses were checked against these sources on December 15, 2026.
 
 The Deluge course targets [community firmware 1.3.0 Derbyshire](https://github.com/SynthstromAudible/DelugeFirmware/releases/tag/v1.3.0), the [stable release](https://delugecommunity.com/downloads/) checked December 15, 2026. See [controls and navigation](https://delugecommunity.com/manual/device_overview/controls/), the [shortcut reference](https://delugecommunity.com/reference/shortcuts/) and [mixdown export](https://delugecommunity.com/features/audio_export/#mixdown-export). The living guide also describes nightly builds. Follow the version labels when comparing features.
 
-The four recommendations were checked against both [Synthstrom factory cards](https://synthstrom.com/product/deluge/) on December 16, 2026. The display and pitch mapping follow the community 1.3.0 code for [note names](https://github.com/SynthstromAudible/DelugeFirmware/blob/v1.3.0/src/deluge/util/functions.cpp#L1583-L1618) and [oscillator transposition](https://github.com/SynthstromAudible/DelugeFirmware/blob/v1.3.0/src/deluge/model/voice/voice.cpp#L418-L441). The trainer includes no factory samples or patch files.
+The four Deluge recommendations were checked against both [Synthstrom factory cards](https://synthstrom.com/product/deluge/) on December 16, 2026. The display and pitch mapping follow the community 1.3.0 code for [note names](https://github.com/SynthstromAudible/DelugeFirmware/blob/v1.3.0/src/deluge/util/functions.cpp#L1583-L1618) and [oscillator transposition](https://github.com/SynthstromAudible/DelugeFirmware/blob/v1.3.0/src/deluge/model/voice/voice.cpp#L418-L441). The trainer includes no factory samples or patch files.
 
 **Hardware feedback is especially welcome.** Browser tests cover all seven courses. A physical end-to-end playthrough is still needed. If a shortcut behaves differently, [report a correction](https://github.com/ztaylor/pocket-tracks/issues/new?template=correction.yml) with your model, firmware, lesson, step and starting view. For audio, layout or offline problems, [file a trainer bug](https://github.com/ztaylor/pocket-tracks/issues/new?template=bug.yml).
 
@@ -194,7 +215,7 @@ pnpm test:browser
 
 The build type-checks the project and creates both a static site in `dist/` and the single-file `dist/Pocket-Tracks.html`. See [testing and releases](docs/verification.md) for hosted checks and the publishing workflow.
 
-To contribute, start with [the catalog](src/library.ts), [Night Drive](src/course.ts), [M8 workshops](src/lessons/m8.ts), [M8 Sketch](src/sketch.ts), [field](src/field.ts), [XY](src/xy.ts), [K.O. II](src/ko.ts), [MPC2000](src/mpc.ts), [Digitakt I](src/digitakt.ts), [Deluge](src/deluge.ts), [Neon Tide score](src/neon.ts), [sampler panels](src/SamplerPanel.tsx), [hardware controls](src/hardware.ts), [listening exercises](src/lessons/music.ts), [reference entries](src/reference.tsx), [score and chord data](src/song.ts), the [sample banks](src/banks.ts) or the [audio engine](src/audio.ts). For hardware changes, include the manual page, firmware note or observation that supports your edit.
+To contribute, start with [the catalog](src/library.ts), [song sound guides](src/soundGuides.ts), [Night Drive](src/course.ts), [M8 workshops](src/lessons/m8.ts), [M8 Sketch](src/sketch.ts), [field](src/field.ts), [XY](src/xy.ts), [K.O. II](src/ko.ts), [MPC2000](src/mpc.ts), [Digitakt I](src/digitakt.ts), [Deluge](src/deluge.ts), [Neon Tide score](src/neon.ts), [sampler panels](src/SamplerPanel.tsx), [hardware controls](src/hardware.ts), [listening exercises](src/lessons/music.ts), [reference entries](src/reference.tsx), [score and chord data](src/song.ts), the [sample banks](src/banks.ts) or the [audio engine](src/audio.ts). For hardware changes, include the manual page, firmware note or observation that supports your edit.
 
 ## License and credits
 

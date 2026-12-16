@@ -1,3 +1,4 @@
+import { soundLayers } from "./soundGuides.ts";
 import { all, grid, chapter, type Setup } from "./session.ts";
 import { manuals, workshop } from "./samplers.ts";
 const lab = workshop("digitakt");
@@ -16,14 +17,7 @@ export const digitakt: Setup = {
   swing: 0,
   progression: [0, 4, 5, 3],
   arrangement: [[2, 4], [0, 1, 2, 3, 4], all, [4, 5], all, [2, 4]],
-  layers: [
-    ["T1 Kick", [0]],
-    ["T2 Snare", [1]],
-    ["T3 Hat", [2]],
-    ["T4 Bass", [3]],
-    ["T5 Stab", [4]],
-    ["T6 Bell", [5]],
-  ],
+  layers: soundLayers("digitakt"),
   grid: grid(
     [
       [1, 5, 9, 13],
@@ -93,7 +87,7 @@ export const digitakt: Setup = {
           "Keep the recording",
           "YES|LEVEL|YES|T1",
           "Press YES to save. Name the sample GLKICK, confirm with YES. When asked for a track tap 1. Return to normal play with REC unlit and audition trig 1.",
-          "A track key outside Grid plays a sound. Inside Grid that same key changes the pattern. Check the REC light before auditioning.",
+          "For a different kick try **BD Velvet** if present. Check it against the bass on step 3. If the bass disappears, shorten the kick tail. Audition with REC off.",
         ],
       ),
       lab(
@@ -105,19 +99,19 @@ export const digitakt: Setup = {
           "Fill the drum and bass tracks",
           "SAMPLE|G F|YES|T2 T3 T4",
           "Repeat the capture, trim and save routine separately for Snare to T2, Hat to T3 and A2 Bass to T4. Name them GLSNR, GLHAT and GLBASS. Reset the threshold for quiet sources.",
-          "These are our assignments. The small drum names printed below the keys do not restrict the sounds you can put there.",
+          "For alternatives browse Settings → Samples → FACTORY. Try **SD Digit** and **HH Digit** if present. Preview with FUNC + YES. Listen for a dry crack on 2 and 4 and short ticks in the gaps.",
         ],
         [
           "Collect four chord samples",
           "SAMPLE|YES|T5",
           "Capture the four Samples chords in order Am, Em, F, Dm. Save as GLAM, GLEM, GLF and GLDM. Assign each to T5 in turn. The last one replaces the track’s selection.",
-          "All four should appear in the project SAMP list. We will pick the one we want per step. One recorded chord needs just one voice.",
+          "Use short, dry stabs so you can hear each attack when the echoes come in. All four should appear in the project SAMP list. We’ll pick one per step.",
         ],
         [
           "Put Am back and add the bell",
           "TRK+T5|SRC|D|YES|T6",
           "On T5 open SRC, turn D to GLAM, confirm YES. Capture A4 Lead as GLBELL to T6. Turn MON off when finished. Check all six with recording off.",
-          "Missing a sample? In Settings → Samples select the file, RIGHT → LOAD TO PROJ. Then choose it on SRC. Note the project slot numbers.",
+          "Match other bells to A4. Listen for a clear note above the stabs. To load a file in Settings → Samples, select it with YES, then RIGHT → LOAD TO PROJ. Note its slot and choose it on SRC.",
           62,
         ],
       ),

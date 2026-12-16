@@ -16,6 +16,8 @@ pnpm test:browser
 
 Unit tests cover the course structure, score, arrangement, rhythm, chord transpositions, original Playground defaults and controls for every gesture. Playwright opens the standalone file with networking disabled. It checks all seven covers and song previews, instrument links, navigation history, saved progress and the course switcher. It also checks the artwork and audio signal, visits each lesson and exercises notes, bookmarks, practice tools, search and mobile navigation. For every Deluge, Akai, Elektron and Teenage Engineering step and every M8 workshop and independent project step, the suite checks the highlighted controls and source links. It tests separate M8 sketch sections, single-bar playback, solo, row sheet downloads, saved edits after reload and the reset confirmation. It compares the drum grid with MPC clock positions and Digitakt pages. On Deluge it switches the display type and auditions rows in the score. Unit tests compare pitch, attack positions, chord lengths and voicings across the four bars. It plays all 29 samples across MPC2000, Digitakt I and K.O. II, downloads each WAV and compares its bytes against the ZIP. It checks PCM headers, sample rates, peak levels, pad maps and the four equal sections of the K.O. II chop source. It also changes keys, chords and timing in the listening exercise. These checks cannot confirm the steps on hardware or match browser timbres to the device.
 
+The sound guide tests cover the OP browser paths and destination keys, K.O. II factory slot digits and the sampler banks’ pitches and chord order. The browser suite checks Reference for all seven instruments, solos each part to reveal its listening test and searches for the OP and Deluge presets.
+
 For a hosted build, start `pnpm preview --host 127.0.0.1 --port 4173` in a separate terminal and run the browser suite against that URL.
 
 ```sh
@@ -23,6 +25,11 @@ TRAINER_URL=http://127.0.0.1:4173/ pnpm test:browser
 ```
 
 ## Hardware review
+
+- On OP-1 field, save any edited slots first. Load the four sounds from **Reference → Slow Bloom**. Check that Drum 1 leaves Synth 1 intact. Compare A C E and A C F, test the low F through your speakers and find the three drum keys by ear.
+- On OP-XY, check the category names against **Reference → Polar Drift**. Listen to the stock kit on low F, G and C♯. Load dielectric directly on track 8 and check its octave over the sustained pad. Record any template or OS differences.
+- On K.O. II, check the library against 018, 121, 216, 408 and 502 before assigning them. Use the alternative listening tests on a personalized library. Check the notes on pads 1, 2 and 3 against A B C in KEYS.
+- On the original Digitakt, check the three named drum examples against the available samples. On both samplers try a different A2 and A4, then play back the original bass and melody patterns.
 
 Before recommending a new lesson or firmware change, check the corresponding manual page and changelog. If you have a device, keep a backup of your current song and try the changed steps on a fresh project.
 

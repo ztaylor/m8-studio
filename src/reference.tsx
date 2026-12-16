@@ -1,4 +1,4 @@
-import { StepIndex } from "./Sessions";
+import { StepIndex, SoundGuide } from "./Sessions";
 import { catalog } from "./library";
 import { useState } from "react";
 import { ExternalLink, Search, ChevronRight } from "lucide-react";
@@ -412,6 +412,7 @@ export function Reference({
     <div className="subpage">
       <span className="eyebrow">M8 MODEL:02</span>
       <h1>Reference</h1>
+      <SoundGuide c={catalog[0]} open={open} />
       <div className="tabs">
         {tabs.map((v, i) => (
           <button

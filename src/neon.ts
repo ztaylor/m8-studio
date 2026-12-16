@@ -7,6 +7,7 @@ export const factoryLibrary =
 export const neonPresets = [
   {
     part: "Kit",
+    step: "Find the three drum rows",
     tracks: [0, 1, 2],
     bank: "Kit",
     preset: "003 TR-909",
@@ -15,6 +16,7 @@ export const neonPresets = [
   },
   {
     part: "Bass",
+    step: "Add a low voice",
     tracks: [3],
     bank: "Synth",
     preset: "003 Synthwave Bass",
@@ -23,6 +25,7 @@ export const neonPresets = [
   },
   {
     part: "Pad",
+    step: "Pick a soft edge",
     tracks: [4],
     bank: "Synth",
     preset: "136 Synthwave Pad",
@@ -31,6 +34,7 @@ export const neonPresets = [
   },
   {
     part: "Hook",
+    step: "Find a clear lead",
     tracks: [5],
     bank: "Synth",
     preset: "021 80s TV Lead",
